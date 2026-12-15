@@ -11,9 +11,15 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🔧 [2.7.2] — 2026-12-16 — Banner tint v2: the bar behind the logo goes pale blue (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** ⚠️ **Correction to v2.7.1's premise:** the live check of v2.7.1 (16 Dec 2026, 4:20 AM AEDT, commit `6a32530`) showed the tint had **no visible effect** — because the logo PNG is **transparent** (77% of its pixels are fully transparent; there is no white in the image to blend). The white Paul saw was the **top bar's own background** (white `--panel-bg`) showing through the transparent logo. v2.7.2 fixes the actual source: the `.top-bar` gradient now runs from the pale-blue inset (`--parchment-dark`, #EAF1F8) to the page colour (`--parchment`), so the whole banner area reads pale blue like the rest of the page, in both themes (the dark variables map to the dark blues). The ineffective `mix-blend-mode` rule from v2.7.1 is removed. Test copy only.
+
+---
+
 ## 🔧 [2.7.1] — 2026-12-16 — Banner tint: logo blends into the bar (test copy)
 
-**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Paul, reviewing the test copy on the voice call of 16 Dec 2026 (~04:10 AEDT), found the top banner's white background jarring against the pale-blue page — "a white square on top of light blue" — and chose the tint option: in **light mode** the logo now blends into the top bar's pale-blue gradient (`mix-blend-mode: multiply` on `.logo-img`), so its white background takes on the bar's colour and the rectangle disappears; the artwork itself is unchanged. Dark mode keeps the logo exactly as it was. Also fixed while here: the mobile logo pointed at a local `logo.png` that doesn't exist in this repo (the "broken banner image" seen in the v2.7.0 live checks) — it now uses the same live-site logo URL as the desktop banner. Test copy only.
+**Status: ✅ DEPLOYED 16 Dec 2026, 4:20 AM AEDT (commit `6a32530`) — ⚠️ tint ineffective, superseded by v2.7.2 (see the correction there).** Paul, reviewing the test copy on the voice call of 16 Dec 2026 (~04:10 AEDT), found the top banner's white background jarring against the pale-blue page — "a white square on top of light blue" — and chose the tint option: in **light mode** the logo blends into the top bar's pale-blue gradient (`mix-blend-mode: multiply` on `.logo-img`). Also fixed while here: the mobile logo pointed at a local `logo.png` that doesn't exist in this repo (the "broken banner image" seen in the v2.7.0 live checks) — it now uses the same live-site logo URL as the desktop banner (that part works). Test copy only.
 
 ---
 

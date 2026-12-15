@@ -89,7 +89,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 200;
-  background: linear-gradient(to bottom, var(--panel-bg), var(--parchment));
+  /* Banner tint v2 (Paul, 16 Dec 2026): the bar behind the (transparent)
+     logo uses the pale-blue inset colour, so the banner area reads pale blue
+     like the rest of the page instead of a white block. */
+  background: linear-gradient(to bottom, var(--parchment-dark), var(--parchment));
   border-bottom: 1px solid var(--rule);
   box-shadow: 0 1px 3px rgba(16, 42, 80, 0.06), 0 8px 24px rgba(16, 42, 80, 0.04);
   transition: background 0.35s;
@@ -120,11 +123,9 @@ body {
 
 .logo-img.logo-mobile { display: none; }
 
-/* Banner tint (Paul, 16 Dec 2026): in light mode the logo's white background
-   blends into the top bar's pale-blue gradient via multiply, so the banner
-   no longer sits on the page as a white rectangle. Dark mode keeps the logo
-   exactly as it is. */
-html:not([data-theme="dark"]) .logo-img { mix-blend-mode: multiply; }
+/* (v2.7.1's mix-blend-mode attempt was removed in v2.7.2: the logo PNG is
+   transparent, so there was no white in the image to blend — the white Paul
+   saw was the top bar's own background, which v2.7.2 now tints pale blue.) */
 
 @media (max-width: 700px) {
   .logo-img.logo-desktop { display: none; }

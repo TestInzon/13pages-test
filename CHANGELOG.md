@@ -11,6 +11,12 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🔧 [2.7.1] — 2026-12-16 — Banner tint: logo blends into the bar (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Paul, reviewing the test copy on the voice call of 16 Dec 2026 (~04:10 AEDT), found the top banner's white background jarring against the pale-blue page — "a white square on top of light blue" — and chose the tint option: in **light mode** the logo now blends into the top bar's pale-blue gradient (`mix-blend-mode: multiply` on `.logo-img`), so its white background takes on the bar's colour and the rectangle disappears; the artwork itself is unchanged. Dark mode keeps the logo exactly as it was. Also fixed while here: the mobile logo pointed at a local `logo.png` that doesn't exist in this repo (the "broken banner image" seen in the v2.7.0 live checks) — it now uses the same live-site logo URL as the desktop banner. Test copy only.
+
+---
+
 ## 🎨 [2.7.0] — 2026-12-16 — Meta Muse retheme + 🧭 project bar + 🔎 words-revealed counter
 
 **Status: ✅ DEPLOYED & VERIFIED LIVE — 16 Dec 2026, 3:44 AM AEDT.** Commit `1979fd3` on `main` ("v2.7.0 — Muse retheme, project bar and words-revealed counter (test copy)"); Release **v2.7.0** published as Latest. Live checks on https://testinzon.github.io/13pages-test/: ✅ Muse theme serving (white/pale blue-grey, blue pills, sans); ✅ project bar with Read active and a Sign in link; ✅ blackout reveals work and the counter counted 0 → 4 for three clicked spans (one span held two words) and persisted across blackout changes and a page reload (local total — the checking browser was not signed in, so the Firebase write path is still to be smoke-tested with a signed-in session); ✅ red letters confirmed live at Rv 1:17–18. The bar's hub links (home.html / game.html on the game repo) return 404 until the game site's v2.0.0 deploys — expected, they light up then. Test copy only — the live 13 Pages site is untouched, as always.

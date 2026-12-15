@@ -120,6 +120,12 @@ body {
 
 .logo-img.logo-mobile { display: none; }
 
+/* Banner tint (Paul, 16 Dec 2026): in light mode the logo's white background
+   blends into the top bar's pale-blue gradient via multiply, so the banner
+   no longer sits on the page as a white rectangle. Dark mode keeps the logo
+   exactly as it is. */
+html:not([data-theme="dark"]) .logo-img { mix-blend-mode: multiply; }
+
 @media (max-width: 700px) {
   .logo-img.logo-desktop { display: none; }
   .logo-img.logo-mobile {
@@ -1077,7 +1083,7 @@ sup.vnum:empty { display: none; }
 <div class="top-bar">
   <div class="top-bar-title">
     <img class="logo-img logo-desktop" src="https://13pages.github.io/logo.png">
-    <img class="logo-img logo-mobile" src="logo.png" alt="13 Pages">
+    <img class="logo-img logo-mobile" src="https://13pages.github.io/logo.png" alt="13 Pages">
     <p class="subtitle">Click blacked-out words to reveal<span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> next <span class="kb-sep">·</span> <b>←</b> undo <span class="kb-sep">·</span> <b>R</b> randomise</span></p>
   </div>
   <div class="global-controls">

@@ -11,9 +11,15 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🔎 [2.7.3] — 2026-12-16 — Words-revealed tracker leaves the reading page (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Paul, on the voice call of 16 Dec 2026 (~04:40 AEDT): "We don't need to show the words revealed tracker on the actual 13 Pages site — it can just be in the homepage." The visible "🔎 Words revealed: N" counter is removed from the reading page's control bar (element + its CSS). **Counting itself is unchanged**: blackout reveals still count once per word per verse display and still accumulate into `users/<uid>/stats/wordsRevealed` (and the local total) — the number now displays only where Paul wants it, on the project homepage's profile personal trackers. Test copy only.
+
+---
+
 ## 🔧 [2.7.2] — 2026-12-16 — Banner tint v2: the bar behind the logo goes pale blue (test copy)
 
-**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** ⚠️ **Correction to v2.7.1's premise:** the live check of v2.7.1 (16 Dec 2026, 4:20 AM AEDT, commit `6a32530`) showed the tint had **no visible effect** — because the logo PNG is **transparent** (77% of its pixels are fully transparent; there is no white in the image to blend). The white Paul saw was the **top bar's own background** (white `--panel-bg`) showing through the transparent logo. v2.7.2 fixes the actual source: the `.top-bar` gradient now runs from the pale-blue inset (`--parchment-dark`, #EAF1F8) to the page colour (`--parchment`), so the whole banner area reads pale blue like the rest of the page, in both themes (the dark variables map to the dark blues). The ineffective `mix-blend-mode` rule from v2.7.1 is removed. Test copy only.
+**Status: ✅ DEPLOYED & VERIFIED LIVE — 16 Dec 2026, 4:24 AM AEDT.** Commit `2cb71d0` on `main` ("v2.7.2 — Banner tint v2: pale-blue bar behind the logo (test copy)"). Live check on https://testinzon.github.io/13pages-test/: ✅ the bar behind the logo reads pale blue (soft blue-grey gradient), clearly distinct from the white project bar above it, no longer a white block; ✅ logo artwork crisp (gold figure, green Alpha/Omega, red/blue book); ✅ reading view intact (Rev 1, blackout words, Words revealed counter visible). ⚠️ **Correction to v2.7.1's premise:** the live check of v2.7.1 (16 Dec 2026, 4:20 AM AEDT, commit `6a32530`) showed the tint had **no visible effect** — because the logo PNG is **transparent** (77% of its pixels are fully transparent; there is no white in the image to blend). The white Paul saw was the **top bar's own background** (white `--panel-bg`) showing through the transparent logo. v2.7.2 fixes the actual source: the `.top-bar` gradient now runs from the pale-blue inset (`--parchment-dark`, #EAF1F8) to the page colour (`--parchment`), so the whole banner area reads pale blue like the rest of the page, in both themes (the dark variables map to the dark blues). The ineffective `mix-blend-mode` rule from v2.7.1 is removed. Test copy only.
 
 ---
 

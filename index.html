@@ -1054,8 +1054,9 @@ sup.vnum:empty { display: none; }
 .home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
 .home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
-.wr-counter { font-size: 0.78rem; color: var(--ink-light); white-space: nowrap; }
-.wr-counter b { color: var(--gold); }
+/* Words-revealed display removed in v2.7.3 (Paul: the tracker belongs on the
+   project homepage, not the reading page). Counting continues silently —
+   see the words-revealed counter script — and shows on the hub profile. */
 @media (max-width: 700px) {
   .proj-bar { gap: 8px; padding: 6px 10px; }
   .proj-mark-tag { display: none; }
@@ -1109,7 +1110,6 @@ sup.vnum:empty { display: none; }
       <span class="control-label">Chapter</span>
       <select id="chapterSel"></select>
     </div>
-    <span class="wr-counter" id="wrCounter" title="Words you have uncovered in blackout mode">🔎 Words revealed: <b id="wrCount">0</b></span>
     <span class="tip-host" id="wcHost">
       <button class="ctrl-btn" id="wordCountToggle"><span class="wc-label-full">Word Count</span><span class="wc-label-short">123</span></button>
       <span class="tooltip-cloud" id="wcTooltip"><button class="tooltip-close" aria-label="Close tooltip">&#10005;</button><span id="wcTooltipText"></span></span>

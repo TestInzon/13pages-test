@@ -11,9 +11,42 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🌊 [2.7.6] — 2026-12-16 — Animated halftone wave background (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING** (stacks on v2.7.4/v2.7.5). Paul, on the voice call of 16 Dec 2026: he likes "an animated halftone dot grid or 3D particle wave" — the After Effects look made with CC Ball Action + Turbulent Displace, or Trapcode Form — and wants it as a background for the 13 Pages Project as a whole: "a very very light undertone of something animated and a little bit wavy to make the place feel lively."
+
+- 🌊 **The web equivalent, built as one self-contained snippet:** a `<canvas id="projBg">` as the first element in `<body>`, a small `#projBg` CSS block, and one `initProjectBackground()` script — a grid of dots in pale Muse blue (`#0064D1` light theme, `#4C9AFF` dark) whose radius (~0.7–2.2 px) and alpha (~0.04–0.13) undulate under three combined slow sine fields, a travelling wave at ~30 fps. Dots are faintest behind the central reading column (strength ×0.35 at the centre line, easing to full at the edges), so the text sits on the quietest part of the field.
+- 🎨 **The reading experience is untouched:** the canvas is `position: fixed; z-index: -1; pointer-events: none` behind everything — the body's own parchment background paints beneath it, and every panel (project bar, top banner, control bar, cards) keeps its own opaque background exactly as before. Text contrast and the blackout bars are unchanged; the wave only shows through where the page was already transparent parchment.
+- 🐢 **Performance & manners:** grid spacing scales with viewport area so the dot count stays under ~4,200; DPR capped at 1.5; the loop **pauses when the tab is hidden** (`visibilitychange` + `cancelAnimationFrame`) and resumes on return; **`prefers-reduced-motion`** gets one still frame of the wave and no animation (and no fade); light/dark theme switches are followed live (a MutationObserver on `data-theme` repaints the still frame for reduced-motion users).
+- 📐 **No-snapping rule honoured:** fixed position means the layer can never shift layout, and it **fades in over 1.6 s** on load instead of popping.
+- 📌 **Shared Project pattern:** this snippet is the 13 Pages Project's background pattern — the hub pages adopt it later by including the same canvas + CSS + `initProjectBackground()` (noted here so the adoption is a copy, not a redesign).
+- ✅ **Local verification (jsdom harness, canvas stubbed with a recording 2D context): 24/24 checks passed** — no page errors before or after; existing-element structure unchanged (tag census across 20 tag types; project-bar and top-bar markup byte-identical; body background identical; word-span counts within the page's own run-to-run noise — the unmodified page's blackout seeding varies by ~10 spans between its own loads, proven by loading the pre-edit file twice); canvas is the first body element, computed `position: fixed`, `z-index: -1`, `pointer-events: none`, and fades in; the loop drew ~109k dot-arcs in the first seconds, grew by **0** during 450 ms hidden, and resumed on visible; under reduced motion exactly one frame (1,452 dots at 1024×768) was drawn and never looped. Static checks confirm the `visibilitychange` pause, `prefers-reduced-motion` handling in JS and CSS, the density cap and the theme-aware palette in the shipped code.
+- 📂 **Files:** `index.html` — 335,857 bytes — SHA-256 `0b4c21cc77714bd9…` (canvas element + `#projBg` CSS + `initProjectBackground()` only; no existing element, rule or script changed). `translations.json` unchanged.
+
+---
+
+## 🔤 [2.7.5] — 2026-12-16 — Lexend font, project-wide (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING** (will deploy together with v2.7.4). Paul, on the voice call of 16 Dec 2026: "let's use this font project wide" — sending the Lexend specimen page (https://fonts.google.com/specimen/Lexend). Lexend is now the typeface across the whole 13 Pages Project (this reading page and the game hub, which gets the same change as its v2.0.6).
+
+- 🔤 **Lexend loaded from Google Fonts** in the page head: preconnect to `fonts.googleapis.com` / `fonts.gstatic.com`, then the Lexend stylesheet at weights 300–800 with `display=swap`.
+- ✍️ **Every font stack updated:** all 21 `font-family` declarations in `index.html` (body, reading text, controls, headings — the file uses the one shared stack throughout) now read `'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`, keeping the previous system stack as the fallback. No serif display font reintroduced.
+- 📐 **No sizes or weights remapped** — Lexend covers every weight in use, and no dimensions changed, so the swap can't shift the layout (Paul's no-snapping rule).
+
+---
+
+## 🐛 [2.7.4] — 2026-12-16 — Word Count button dead on mobile: long-press tooltip was swallowing the tap (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Paul, live-reviewing on the voice call of 16 Dec 2026 (~04:49 AEDT): the Word Count button on the mobile website does nothing when toggled. Diagnosis (verified): the toggle logic itself was fine — click tests flip `body[data-wc]` on/off with no errors on both this copy and the live v2.5.2 file. The failure was in `setupTooltip`'s touch path: a press held ≥500 ms fired the long-press tooltip, and the `touchend` handler then `preventDefault`ed the click, so the toggle never fired. A deliberate press on the small mobile button commonly crosses 500 ms, so the button felt completely dead (the same trap sat under the theme and Sealed buttons, which share `setupTooltip`).
+
+- 🔧 **The touch path now makes the decision itself** (all three tooltip buttons): a **short press always toggles** — `touchend` fires the button's own click exactly once and swallows the browser's synthetic click (via `preventDefault` plus a guarded capture-phase click listener with a 500 ms window, so the tap can never double-fire); a **long press (threshold raised to ~600 ms)** shows the tooltip and does **not** toggle; a press that turns into a scroll/swipe never toggles. Desktop mouse behaviour (click toggles, hover tooltip) is unchanged, and exam-mode locking is untouched (the toggle functions still guard `globalPct==='exam'`, and a disabled button is never fired).
+- ✅ **Test results** (jsdom harness with a controllable fake clock and simulated touch sequences): plain click toggles (re-run of the original test) ✅; short press toggles exactly once with the stray synthetic click swallowed ✅; short press shows no tooltip ✅; long press shows the tooltip in touch mode and does not toggle ✅; outside tap closes the tooltip ✅; scroll/swipe gesture does not toggle ✅; plain click still toggles afterwards ✅; the theme button (same code path) toggles exactly once on a short press ✅; no page errors ✅ — **11/11 pass**.
+
+---
+
 ## 🔎 [2.7.3] — 2026-12-16 — Words-revealed tracker leaves the reading page (test copy)
 
-**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Paul, on the voice call of 16 Dec 2026 (~04:40 AEDT): "We don't need to show the words revealed tracker on the actual 13 Pages site — it can just be in the homepage." The visible "🔎 Words revealed: N" counter is removed from the reading page's control bar (element + its CSS). **Counting itself is unchanged**: blackout reveals still count once per word per verse display and still accumulate into `users/<uid>/stats/wordsRevealed` (and the local total) — the number now displays only where Paul wants it, on the project homepage's profile personal trackers. Test copy only.
+**Status: ✅ DEPLOYED & VERIFIED LIVE — 16 Dec 2026, 4:51 AM AEDT.** Commit `d7fb7d4` on `main`. Live checks: ✅ pale-blue banner bar still in place; ✅ no "Words revealed" text anywhere on the page; ✅ a blackout reveal still works silently (the chapter counter moved 0/116 → 1/116 with nothing displayed). Paul, on the voice call of 16 Dec 2026 (~04:40 AEDT): "We don't need to show the words revealed tracker on the actual 13 Pages site — it can just be in the homepage." The visible "🔎 Words revealed: N" counter is removed from the reading page's control bar (element + its CSS). **Counting itself is unchanged**: blackout reveals still count once per word per verse display and still accumulate into `users/<uid>/stats/wordsRevealed` (and the local total) — the number now displays only where Paul wants it, on the project homepage's profile personal trackers. Test copy only.
 
 ---
 

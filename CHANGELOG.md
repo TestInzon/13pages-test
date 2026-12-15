@@ -11,6 +11,44 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🎨 [2.7.0] — 2026-12-16 — Meta Muse retheme + 🧭 project bar + 🔎 words-revealed counter
+
+**Status: ⏳ BUILT LOCALLY — deployment pending.** Built and verified locally only; not yet uploaded to the TestInzon test site. Test copy only — the live 13 Pages site is untouched, as always.
+
+### 🎨 Changed — full retheme to the Meta Muse app design language
+- The whole page now uses the **same Muse theme as the Revelation Reciting Game site**, so the two feel like one family: clean white / very pale blue-grey background (`#F7FAFC` page, white panels), near-black ink (`#101418`), pale blue-grey panels and insets (`#EAF1F8` / `#EFF5FB`), **Muse blue `#0064D1`** accent (hover `#0053AE`), **pill-shaped buttons**, white cards with 1px `#DCE5EE` borders and soft cool shadows, and clean system sans typography throughout (the EB Garamond / Cinzel webfonts are gone).
+- The theme is a pure variable remap: every colour flows through the site's existing CSS variables, so **no content and no behaviour changed** — reading view, blackout mode, translation switching (NIV 2011 / NIV 1984 / Korean), search/navigation all work exactly as in v2.6.0 (verified by a seeded DOM-equivalence check: the rendered word spans are byte-for-byte identical to v2.6.0 in all three translations, reading and blackout views).
+- 🔴 **Red-letter mapping untouched:** Jesus' words stay `#C0272D` on the light theme; the dark-mode toggle is kept and now maps to a Muse-style dark (deep blue-grey `#0D141B` page, `#131D27` panels, Muse blue `#4C9AFF` accent, softer red `#FF7A6E`). Spot checks passed: Rv 1:18–20 fully red, Rv 2:1 red only from "These are the words of him who…", Rv 22:20 only "Yes, I am coming soon." red — in all three translations; the v2.6.0 📌 speaker decisions (Rv 1:8, 21:5 etc. left ink) are preserved.
+- Test-copy markers unchanged: "TEST" title wording stays; GoatCounter analytics stays removed.
+
+### ✨ Added — 🧭 project navigation bar + ← Home (navigation research, 16 Dec 2026)
+- A slim Muse-themed **project bar** (~54px) at the very top, the same shell the game hub uses: **project mark at left** (click = Home, to the hub's homepage), **📖 Read** shown as the active Muse-blue pill, **🎮 Reciting Game** link, and at far right the **player's avatar + username chip** when a session exists (linking to the hub's Settings) — or a subtle **Sign in** link when there is none. No identity is ever faked: the chip only appears for a real Firebase session or the hub's guest profile stored on this origin.
+- One quiet **← Home** link at the top of the reading content for people who arrive directly on a chapter (cold entry) — it points at the hub homepage URL, never at `history.back()`.
+- **No sidebar** (research recommendation: three destinations don't earn one, and the reading site needs its width).
+
+### ✨ Added — 🔎 "Words revealed" counter
+- Counts each word uncovered in blackout mode **once per display of its verse** — re-hiding and re-revealing the same word in the same panel build doesn't count again; a rebuilt panel (translation, level or randomise change) is a new display. Reveals restored from the saved state on page load are not counted (no uncovering happens). A small unobtrusive counter sits in the controls row ("🔎 Words revealed: N") so the count can be seen working.
+- Wired to the **same Firebase project as the game** (`revelation-reciting-game`, config values reused from the game's `firebase-config.js`): for a signed-in player the count accumulates into **`users/<uid>/stats/wordsRevealed`** — the exact field the game hub reads for the profile counter (Paul's setting to hide the counters lives on the hub profile, not here). Writes are batched (2.5s debounce, flushed on tab hide/close) using `ServerValue.increment`; the current rules already permit the owner write.
+- **Limitations (test version):** no sign-in UI is built into this page — it writes to a Firebase session only if one already exists in this browser (on the shared test origin, signing in on the hub genuinely carries here). Signed-out visitors keep a **localStorage-only** running total. A local total built up before signing in stays local; on sign-in the display adopts the database total if it is larger. If Firebase is unreachable, counting continues locally with no error shown.
+
+### 📌 Decisions
+- 📌 **One family look (Paul, 16 Dec 2026):** the 13 Pages theme is changed to match the game site's Meta Muse design, on the test copy first — the live site is not touched.
+- 📌 **"The 13 Pages project" (Paul, 16 Dec 2026):** the whole system — hub, the 13 Pages reading site (the main part) and the Reciting Game (one part) — is framed as the **13 Pages project**; this bar is its shared shell.
+- 📌 **Navigation (research, 16 Dec 2026):** hub-and-spoke with a thin shared top bar and a labelled ← Home in each part; no sidebar; in-app Home links always point at the hub's real URL.
+- 📌 **Cross-origin note:** against the **live** 13 Pages origin (`13pages.github.io`) this continuity is **visual only** — a Firebase session cannot cross origins, so nothing is shared silently. On the **shared test origin** (`testinzon.github.io`) the session genuinely carries across hub, game and this test copy.
+
+### 📂 Files
+- `index.html` — 327,698 bytes — SHA-256 `e2762b59e4cba52f7f700658a92ad114df77b70724ff9cc4ca5a7141734175e5` (retheme + project bar + counter; the Firebase compat SDKs load from Google's CDN, no new local files)
+- `translations.json` — **unchanged** from v2.6.0 — 199,824 bytes — SHA-256 `6d98d576ffc12fcfd5b892f542ca61f04f61a7dcd193e9afa02ec493a3d71710`
+- `CHANGELOG.md` — this entry.
+
+### ✅ Local verification (jsdom harness, 39/39 passed)
+- Seeded DOM equivalence vs v2.6.0 (identical word-span structure, all translations, reading + 100% blackout); red-letter spot checks via the page's own mapping (Rv 1:18–20, 2:1, 22:20; Korean 22:20); computed colours in light (body `#F7FAFC`, Jesus `#C0272D`) and dark (body `#0D141B`, Jesus `#FF7A6E`); blackout reveal click-through.
+- Project bar renders; project mark → hub home URL; **📖 Read is the active pill** (computed background Muse blue `#0064D1` light / `#4C9AFF` dark) and the only active pill; 🎮 link → hub `game.html`; **← Home target is exactly the hub homepage URL**; no `history.back`, no sidebar; no-session state shows Sign in and no chip; a hub guest profile in localStorage renders the chip with that name/avatar, linking to hub Settings.
+- Counter: display starts at the stored total; clicking a hidden line in blackout added its 5 words once; hide + re-reveal in the same display added nothing; after a panel rebuild, revealing counted again; localStorage total matched the display throughout. (Live Firebase write not exercised locally — SDK is network-blocked in the harness; the write path is code-reviewed against the published rules.)
+
+---
+
 ## 🚀 [2.6.0] — 2026-12-12 — Test copy created + 🔴 Jesus' words in red
 
 > 🏷️ **Numbering (Paul, 12 Dec 2026):** this project goes off the live site's existing version history — live is v2.5.2, so this red-letter test starts at **v2.6.0**.

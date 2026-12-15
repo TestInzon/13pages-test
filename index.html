@@ -5,64 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>13 Pages — TEST (Red Letter)</title>
 <link rel="icon" type="image/png" href="https://13pages.github.io/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --gold: #b8860b;
-  --gold-light: #e8c84a;
-  --gold-dim: #8a6508;
-  --parchment: #faf6ee;
-  --parchment-dark: #f0e8d4;
-  --ink: #1a1208;
-  --ink-mid: #3d2e10;
-  --ink-light: #7a6040;
-  --rule: #c9b47a;
-  --revealed-bg: #fff8e1;
-  --revealed-border: #b8860b;
-  --revealed-text: #5a3e00;
-  --hidden-bg: #2a1e08;
-  --panel-bg: #f5edd8;
+  --gold: #0064D1;
+  --gold-light: #4C9AFF;
+  --gold-dim: #0053AE;
+  --parchment: #F7FAFC;
+  --parchment-dark: #EAF1F8;
+  --ink: #101418;
+  --ink-mid: #3D4C5C;
+  --ink-light: #5B6B7B;
+  --rule: #DCE5EE;
+  --revealed-bg: #EAF1F8;
+  --revealed-border: #0064D1;
+  --revealed-text: #101418;
+  --hidden-bg: #101418;
+  --panel-bg: #FFFFFF;
   --btn-bg: transparent;
   --read-scale: 1;
   --btn-text: var(--gold);
-  --jesus-red: #c0272d;
+  --jesus-red: #C0272D;
   --btn-border: var(--gold);
   --select-bg: #fff;
-  --select-text: #1a1208;
+  --select-text: #101418;
   --chapter-btn-bg: transparent;
   --chapter-btn-active: var(--gold);
   --chapter-btn-active-text: #fff;
-  --heading-color: #1a1208;
-  --arrow-bg: rgba(250,246,238,0.85);
+  --heading-color: #101418;
+  --arrow-bg: rgba(255,255,255,0.88);
   --arrow-hover: var(--gold);
   --bottom-bar-bg: var(--panel-bg);
   --bottom-bar-border: var(--rule);
 }
 
 [data-theme="dark"] {
-  --parchment: #141008;
-  --parchment-dark: #1c1610;
-  --ink: #e8dcc4;
-  --ink-mid: #c9b47a;
-  --ink-light: #8a7a58;
-  --rule: #3d3020;
-  --revealed-bg: #2a2010;
-  --revealed-border: #b8860b;
-  --revealed-text: #e8c84a;
-  --hidden-bg: #e8c84a;
-  --panel-bg: #1c1610;
-  --select-bg: #2a2010;
-  --select-text: #e8dcc4;
-  --chapter-btn-bg: #1c1610;
+  --gold: #4C9AFF;
+  --gold-light: #8FC1FF;
+  --gold-dim: #0064D1;
+  --parchment: #0D141B;
+  --parchment-dark: #131D27;
+  --ink: #EAF1F8;
+  --ink-mid: #B9C9D8;
+  --ink-light: #8496A8;
+  --rule: #263646;
+  --revealed-bg: #16283C;
+  --revealed-border: #4C9AFF;
+  --revealed-text: #EAF1F8;
+  --hidden-bg: #4C9AFF;
+  --panel-bg: #131D27;
+  --select-bg: #1B2A3A;
+  --select-text: #EAF1F8;
+  --chapter-btn-bg: #131D27;
   --chapter-btn-active: var(--gold);
-  --chapter-btn-active-text: #141008;
-  --heading-color: #e8dcc4;
-  --jesus-red: #ff7a6e;
-  --arrow-bg: rgba(20,16,8,0.85);
-  --bottom-bar-bg: #1c1610;
-  --bottom-bar-border: #3d3020;
+  --chapter-btn-active-text: #0D141B;
+  --heading-color: #EAF1F8;
+  --jesus-red: #FF7A6E;
+  --arrow-bg: rgba(13,20,27,0.88);
+  --bottom-bar-bg: #131D27;
+  --bottom-bar-border: #263646;
 }
 
 html { scroll-behavior: smooth; overflow-x: hidden; }
@@ -70,7 +72,7 @@ html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   background: var(--parchment);
   color: var(--ink);
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 17px;
   line-height: 1.0;
   min-height: 100vh;
@@ -89,6 +91,7 @@ body {
   z-index: 200;
   background: linear-gradient(to bottom, var(--panel-bg), var(--parchment));
   border-bottom: 1px solid var(--rule);
+  box-shadow: 0 1px 3px rgba(16, 42, 80, 0.06), 0 8px 24px rgba(16, 42, 80, 0.04);
   transition: background 0.35s;
 }
 
@@ -98,7 +101,7 @@ body {
 }
 
 .top-bar-title h1 {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(1.1rem, 3vw, 1.6rem);
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -154,7 +157,7 @@ body.has-kb .kb-hint { display: inline; }
 }
 
 .control-label {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--ink-light);
@@ -162,11 +165,11 @@ body.has-kb .kb-hint { display: inline; }
 }
 
 select, .ctrl-btn {
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.8rem;
   padding: 3px 8px;
   border: 1px solid var(--btn-border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--btn-bg);
   color: var(--btn-text);
   cursor: pointer;
@@ -279,14 +282,14 @@ select {
   padding: 1rem 0 0.8rem;
 }
 .chapter-num-header .ch-label {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.75rem;
   letter-spacing: 0.15em;
   color: var(--gold);
   text-transform: uppercase;
 }
 .chapter-num-header .ch-num {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(clamp(2.5rem, 6vw, 3.5rem) * var(--read-scale));
   font-weight: 700;
   color: var(--heading-color);
@@ -317,11 +320,11 @@ select {
 }
 
 .randomise-btn {
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
-  padding: 3px 10px;
+  padding: 3px 14px;
   border: 1px solid var(--btn-border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--btn-bg);
   color: var(--btn-text);
   cursor: pointer;
@@ -341,7 +344,7 @@ select {
 
 /* Section heading */
 .section-heading {
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(1.1rem * var(--read-scale));
   font-weight: 400;
   font-style: italic;
@@ -361,7 +364,7 @@ select {
 }
 
 .vnum {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.55rem * var(--read-scale));
   font-weight: 600;
   vertical-align: super;
@@ -411,7 +414,7 @@ select {
   position: absolute;
   top: -8px;
   right: -4px;
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.5rem * var(--read-scale));
   font-weight: 700;
   background: var(--gold);
@@ -426,7 +429,7 @@ select {
 }
 [data-theme="dark"] .blank .wc-badge {
   background: var(--gold-dim);
-  color: #e8dcc4;
+  color: #FFFFFF;
 }
 .blank.revealed .wc-badge,
 .blank.not-hidden .wc-badge { display: none; }
@@ -450,19 +453,19 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #ffffff 0%, #e8f4ff 100%);
-  color: #1a3a5a;
-  border: 1px solid #a8d0f0;
+  background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
+  color: #101418;
+  border: 1px solid #BFD9F2;
   border-radius: 14px;
   padding: 10px 28px 10px 14px;
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.85rem;
   font-style: italic;
   line-height: 1.35;
   width: max-content;
   max-width: 240px;
   white-space: normal;
-  box-shadow: 0 4px 16px rgba(80, 130, 180, 0.25), 0 1px 3px rgba(80, 130, 180, 0.15);
+  box-shadow: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
   z-index: 300;
   pointer-events: auto;
   opacity: 0;
@@ -487,8 +490,8 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   width: 12px;
   height: 12px;
   background: #ffffff;
-  border-left: 1px solid #a8d0f0;
-  border-top: 1px solid #a8d0f0;
+  border-left: 1px solid #BFD9F2;
+  border-top: 1px solid #BFD9F2;
   transform: translateX(-50%) rotate(45deg);
 }
 .tooltip-close {
@@ -499,7 +502,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   height: 16px;
   border: none;
   background: transparent;
-  color: #5a7a9a;
+  color: #5B6B7B;
   font-size: 0.9rem;
   line-height: 1;
   cursor: pointer;
@@ -508,7 +511,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border-radius: 50%;
 }
 @media (hover: hover) {
-  .tooltip-close:hover { color: #1a3a5a; background: rgba(168, 208, 240, 0.3); }
+  .tooltip-close:hover { color: #101418; background: rgba(191, 217, 242, 0.35); }
 }
 .tooltip-cloud.touch-mode .tooltip-close { display: flex; align-items: center; justify-content: center; }
 .tooltip-cloud.touch-mode { padding-right: 28px; }
@@ -566,7 +569,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .bottom-bar .bb-arrow.disabled { opacity: 0.25; pointer-events: none; }
 
 .bottom-bar .bb-title {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
@@ -598,7 +601,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   overflow: hidden;
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
 }
 .float-zbtn {
   width: 42px;   /* +1px border each side on .float-zoom = 44px outer, matching the circle */
@@ -606,7 +609,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border: none;
   background: transparent;
   color: var(--btn-text);
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -624,13 +627,13 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 1.5rem;
   line-height: 1;
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
   color: var(--btn-text);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   opacity: 0;
@@ -705,7 +708,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   position: fixed;
   inset: 0;
   z-index: 400;
-  background: rgba(26, 58, 90, 0.28);
+  background: rgba(13, 20, 27, 0.32);
   /* blurs the page behind; fades in and out with the modal */
   -webkit-backdrop-filter: blur(0px);
   backdrop-filter: blur(0px);
@@ -727,12 +730,12 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   z-index: 410;
   width: min(310px, calc(100vw - 40px));
   padding: 1.15rem 1.3rem 1.1rem;
-  background: linear-gradient(180deg, #ffffff 0%, #e8f4ff 100%);
-  color: #1a3a5a;
-  border: 1px solid #a8d0f0;
+  background: linear-gradient(180deg, #ffffff 0%, #EFF5FB 100%);
+  color: #101418;
+  border: 1px solid #BFD9F2;
   border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(80, 130, 180, 0.25), 0 1px 3px rgba(80, 130, 180, 0.15);
-  font-family: 'EB Garamond', serif;
+  box-shadow: 0 4px 16px rgba(16, 42, 80, 0.14), 0 1px 3px rgba(16, 42, 80, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.96);
   pointer-events: none;
@@ -745,15 +748,15 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 }
 
 .kb-toast-title {
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #2c5f8a;
+  color: #0064D1;
   text-align: center;
   padding-bottom: 0.75rem;
   margin-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(168, 208, 240, 0.7);
+  border-bottom: 1px solid rgba(191, 217, 242, 0.7);
 }
 
 .kb-toast-row {
@@ -763,11 +766,11 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   font-size: 0.88rem;
   font-style: italic;
   line-height: 1.5;
-  color: #1a3a5a;
+  color: #101418;
 }
 .kb-toast-row + .kb-toast-row { margin-top: 0.55rem; }
 .kbd-pair { display: inline-flex; gap: 0.25rem; flex: 0 0 auto; }
-.kbd-map { font-style: normal; font-weight: 700; color: #2c5f8a; }
+.kbd-map { font-style: normal; font-weight: 700; color: #0064D1; }
 
 /* Fixed square caps so every key reads identically whatever the glyph */
 .kb-toast kbd {
@@ -777,15 +780,15 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.8rem;
   font-style: normal;
   font-weight: 600;
-  color: #2c5f8a;
-  background: linear-gradient(180deg, #ffffff 0%, #dcecfb 100%);
-  border: 1px solid #a8d0f0;
+  color: #0064D1;
+  background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
+  border: 1px solid #BFD9F2;
   border-radius: 7px;
-  box-shadow: 0 1px 2px rgba(80, 130, 180, 0.2);
+  box-shadow: 0 1px 2px rgba(16, 42, 80, 0.12);
 }
 .kb-toast kbd svg { width: 15px; height: 15px; display: block; fill: currentColor; }
 .kbd-pair kbd svg { width: 13px; height: 13px; }
@@ -793,11 +796,11 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .kb-toast-foot {
   margin-top: 0.9rem;
   padding-top: 0.7rem;
-  border-top: 1px solid rgba(168, 208, 240, 0.7);
+  border-top: 1px solid rgba(191, 217, 242, 0.7);
   text-align: center;
   font-size: 0.78rem;
   font-style: italic;
-  color: #5a7a9a;
+  color: #5B6B7B;
 }
 .kb-toast-foot kbd {
   width: 22px;
@@ -812,17 +815,17 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   display: block;
   margin: 0.95rem auto 0;
   padding: 5px 22px;
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.82rem;
-  color: #2c5f8a;
-  background: linear-gradient(180deg, #ffffff 0%, #dcecfb 100%);
-  border: 1px solid #a8d0f0;
+  color: #0064D1;
+  background: linear-gradient(180deg, #ffffff 0%, #EAF1F8 100%);
+  border: 1px solid #BFD9F2;
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.15s;
 }
 @media (hover: hover) {
-  .kb-toast-dismiss:hover { background: #cfe6f9; }
+  .kb-toast-dismiss:hover { background: #EAF1F8; }
 }
 
 /* Soft catch area behind the pad. Pill-shaped to match the control, built
@@ -877,7 +880,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   border-radius: 21px;
   border: 1px solid var(--btn-border);
   background: var(--panel-bg);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 10px rgba(16, 42, 80, 0.14);
   transition: bottom 0.3s ease;
 }
 .reveal-pad.bb-away { bottom: 20px; }
@@ -922,14 +925,14 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   bottom: 16px;
   left: 16px;
   z-index: 260;
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   letter-spacing: 0.05em;
   color: var(--gold);
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   padding: 4px 12px;
-  border-radius: 2px;
+  border-radius: 999px;
   opacity: 0;
   transition: opacity 0.3s, bottom 0.3s ease;
   pointer-events: none;
@@ -941,13 +944,13 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   position: fixed;
   bottom: 16px;
   right: 16px;
-  font-family: 'EB Garamond', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 0.78rem;
   color: var(--gold);
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   padding: 4px 12px;
-  border-radius: 2px;
+  border-radius: 999px;
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -1011,7 +1014,7 @@ body.ce-mode .chapter-num-header { display: none !important; }
 .ce-title {
   display: none;
   text-align: center;
-  font-family: 'Cinzel', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: calc(0.95rem * var(--read-scale));
   letter-spacing: 0.06em;
   color: var(--gold);
@@ -1019,9 +1022,57 @@ body.ce-mode .chapter-num-header { display: none !important; }
 }
 body.ce-mode .ce-title { display: block; }
 sup.vnum:empty { display: none; }
+
+/* ── 13 PAGES PROJECT BAR (v2.7.0) ── */
+.proj-bar {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 54px; padding: 6px 14px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--rule);
+  position: relative; z-index: 220;
+}
+.proj-mark { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.proj-mark-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--gold); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }
+.proj-mark-word { font-weight: 700; letter-spacing: -0.01em; font-size: 1rem; }
+.proj-mark-tag { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-light); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 7px; }
+.proj-links { display: inline-flex; gap: 8px; margin-left: 6px; }
+.proj-pill { color: var(--gold); text-decoration: none; font-weight: 600; font-size: 0.9rem; border: 1px solid var(--rule); background: var(--parchment); border-radius: 999px; padding: 5px 14px; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+@media (hover: hover) { .proj-pill:hover { border-color: var(--gold); } }
+.proj-pill.on { background: var(--gold); border-color: var(--gold); color: #fff; }
+.proj-id { margin-left: auto; display: inline-flex; align-items: center; }
+.proj-signin { color: var(--ink-light); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+@media (hover: hover) { .proj-signin:hover { color: var(--gold); } }
+.proj-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+.proj-chip img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--rule); background: var(--parchment-dark); }
+.home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
+.home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+@media (hover: hover) { .home-link:hover { color: var(--gold); } }
+.wr-counter { font-size: 0.78rem; color: var(--ink-light); white-space: nowrap; }
+.wr-counter b { color: var(--gold); }
+@media (max-width: 700px) {
+  .proj-bar { gap: 8px; padding: 6px 10px; }
+  .proj-mark-tag { display: none; }
+  .proj-mark-word { font-size: 0.92rem; }
+  .proj-pill { padding: 4px 11px; font-size: 0.82rem; }
+  .proj-chip span { display: none; }
+  .home-link-wrap { padding: 8px 1rem 0; }
+}
 </style>
 </head>
 <body>
+
+<nav class="proj-bar" aria-label="13 Pages project">
+  <a class="proj-mark" href="https://testinzon.github.io/revelation-reciting-game/home.html" title="13 Pages project — Home">
+    <span class="proj-mark-ico" aria-hidden="true">📖</span>
+    <span class="proj-mark-word">13 Pages</span>
+    <span class="proj-mark-tag">project</span>
+  </a>
+  <span class="proj-links">
+    <a class="proj-pill on" href="https://testinzon.github.io/13pages-test/" aria-current="page">📖 Read</a>
+    <a class="proj-pill" href="https://testinzon.github.io/revelation-reciting-game/game.html">🎮 Reciting Game</a>
+  </span>
+  <span class="proj-id" id="projId"><a class="proj-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a></span>
+</nav>
 
 <div class="top-bar">
   <div class="top-bar-title">
@@ -1051,6 +1102,7 @@ sup.vnum:empty { display: none; }
       <span class="control-label">Chapter</span>
       <select id="chapterSel"></select>
     </div>
+    <span class="wr-counter" id="wrCounter" title="Words you have uncovered in blackout mode">🔎 Words revealed: <b id="wrCount">0</b></span>
     <span class="tip-host" id="wcHost">
       <button class="ctrl-btn" id="wordCountToggle"><span class="wc-label-full">Word Count</span><span class="wc-label-short">123</span></button>
       <span class="tooltip-cloud" id="wcTooltip"><button class="tooltip-close" aria-label="Close tooltip">&#10005;</button><span id="wcTooltipText"></span></span>
@@ -1075,6 +1127,8 @@ sup.vnum:empty { display: none; }
 
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<div class="home-link-wrap"><a class="home-link" href="https://testinzon.github.io/revelation-reciting-game/home.html">← Home</a></div>
 
 <div class="reading-area" id="readingArea" tabindex="-1">
   <div class="swipe-track" id="swipeTrack"></div>
@@ -2878,6 +2932,147 @@ function loadState(){
 }
 
 init();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+/* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
+   Same Firebase project as the Revelation Reciting Game hub
+   (revelation-reciting-game). On this shared test origin a session
+   signed in on the hub is genuinely present here too, so the chip can
+   show the real player; against the LIVE 13 Pages origin this would be
+   visual only — no session can cross origins.
+   Counter rules (Paul, 16 Dec 2026): a word counts once per display of
+   its verse — re-hiding and re-revealing the same word in the same
+   panel build does not count again; a rebuilt panel (translation,
+   level or randomise change) is a new display. Reveals restored from
+   the saved state on load are not counted (no click happens). Signed-in
+   totals accumulate into users/<uid>/stats/wordsRevealed, the field
+   the game hub reads; signed-out visitors keep a localStorage total. */
+(function(){
+  "use strict";
+  var HUB = "https://testinzon.github.io/revelation-reciting-game/";
+  var HUB_SETTINGS = HUB + "settings.html";
+  var AVATAR_IDS = ["eagle", "tiger", "lion", "chick", "sheep"];
+  var LS_TOTAL = "tpWordsRevealed";
+  var LS_GUEST = "rrgGuestProfile"; /* written by the game hub on this origin */
+
+  /* ── Words-revealed counter ── */
+  var counted = new Set();
+  var total = 0, pending = 0, uid = null, statsRef = null, flushTimer = null;
+  try { total = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0; } catch(e){}
+  var countEl = document.getElementById("wrCount");
+  function renderCount(){ if (countEl) countEl.textContent = total; }
+  function persistLocal(){ try { localStorage.setItem(LS_TOTAL, String(total)); } catch(e){} }
+  function scheduleFlush(){
+    if (!uid) return;
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(flushWr, 2500);
+  }
+  function flushWr(){
+    if (!uid || !statsRef || !pending) return;
+    var n = pending; pending = 0;
+    try {
+      var upd = {}; upd["wordsRevealed"] = firebase.database.ServerValue.increment(n);
+      statsRef.update(upd).catch(function(){ pending += n; scheduleFlush(); });
+    } catch(e){ pending += n; }
+  }
+  function addReveals(n){
+    total += n; pending += n;
+    renderCount(); persistLocal(); scheduleFlush();
+  }
+  var track = document.getElementById("swipeTrack");
+  if (track && window.MutationObserver) {
+    /* Panels rebuilt = a new display of the verses; words may count again. */
+    new MutationObserver(function(){ counted.clear(); }).observe(track, { childList: true });
+  }
+  if (track) {
+    /* Runs after the word's own click handler (bubble phase), so the
+       span's classes show the result of the click: a word that has just
+       become .revealed was uncovered by this click. */
+    track.addEventListener("click", function(e){
+      var sp = e.target && e.target.closest ? e.target.closest(".blank") : null;
+      if (!sp || !track.contains(sp)) return;
+      if (!sp.classList.contains("revealed") || sp.classList.contains("not-hidden")) return;
+      var keys = sp.dataset.words ? sp.dataset.words.split(",") : [sp.dataset.v + "-" + sp.dataset.w];
+      var fresh = 0;
+      keys.forEach(function(k){
+        var ck = (typeof currentTranslation !== "undefined" ? currentTranslation : "?") + ":" + sp.dataset.c + ":" + k;
+        if (!counted.has(ck)) { counted.add(ck); fresh++; }
+      });
+      if (fresh) addReveals(fresh);
+    }, false);
+  }
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") flushWr(); });
+  window.addEventListener("beforeunload", flushWr);
+  renderCount();
+
+  /* ── Identity chip (project bar) ── */
+  var idSlot = document.getElementById("projId");
+  function setChip(name, avatarId){
+    if (!idSlot || !name) return;
+    var a = document.createElement("a");
+    a.className = "proj-chip"; a.href = HUB_SETTINGS; a.title = "Your profile & settings on the project hub";
+    var img = document.createElement("img");
+    img.src = HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "lion") + ".png";
+    img.alt = "";
+    var span = document.createElement("span");
+    span.textContent = name;
+    a.appendChild(img); a.appendChild(span);
+    idSlot.innerHTML = ""; idSlot.appendChild(a);
+  }
+  function guestIdentity(){
+    try {
+      var raw = localStorage.getItem(LS_GUEST);
+      var g = raw ? JSON.parse(raw) : null;
+      if (g && g.name && g.avatarId) return g;
+    } catch(e){}
+    return null;
+  }
+
+  /* ── Firebase — same project/config as the game hub ── */
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDh20u0Tpn46e9zjyB6jtSo9v71dK4l86k",
+    authDomain: "revelation-reciting-game.firebaseapp.com",
+    databaseURL: "https://revelation-reciting-game-default-rtdb.firebaseio.com",
+    projectId: "revelation-reciting-game",
+    storageBucket: "revelation-reciting-game.firebasestorage.app",
+    messagingSenderId: "637839792133",
+    appId: "1:637839792133:web:bc64df61a3b8095123646c"
+  };
+  var fbReady = false;
+  try {
+    if (window.firebase) {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fbReady = true;
+      firebase.auth().onAuthStateChanged(function(user){
+        if (user) {
+          uid = user.uid;
+          var db = firebase.database();
+          statsRef = db.ref("users/" + uid + "/stats");
+          db.ref("users/" + uid + "/profile").once("value").then(function(snap){
+            var p = snap.val() || {};
+            var name = p.username || p.displayName || "";
+            if (name) setChip(name, p.avatarId);
+          }).catch(function(){});
+          statsRef.child("wordsRevealed").once("value").then(function(snap){
+            var v = snap.val();
+            if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
+            if (pending) scheduleFlush();
+          }).catch(function(){});
+        } else {
+          var g = guestIdentity();
+          if (g) setChip(g.name, g.avatarId);
+        }
+      });
+    }
+  } catch(e) { /* Firebase unavailable (offline / blocked): local counting only */ }
+  if (!fbReady) {
+    var g2 = guestIdentity();
+    if (g2) setChip(g2.name, g2.avatarId);
+  }
+})();
 </script>
 <!-- GoatCounter analytics removed on the test copy -->
 </body>

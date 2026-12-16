@@ -82,6 +82,10 @@ body {
   font-size: 17px;
   line-height: 1.0;
   min-height: 100vh;
+  /* v2.8.4: the shared Project top bar is fixed (54px), so the page
+     carries the hub's own top offset — locked from first paint, so
+     nothing shifts when the bar paints (no-snapping rule). */
+  padding-top: 72px;
   transition: background 0.35s, color 0.35s;
   overflow-x: hidden;
 }
@@ -90,69 +94,25 @@ body {
 ::-webkit-scrollbar-track { background: var(--parchment); }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
 
-/* ── HEADER ── */
-.top-bar {
-  position: sticky;
-  top: 0;
-  z-index: 200;
-  /* Banner tint v2 (Paul, 16 Dec 2026): the bar behind the (transparent)
-     logo uses the pale-blue inset colour, so the banner area reads pale blue
-     like the rest of the page instead of a white block. */
-  background: linear-gradient(to bottom, var(--parchment-dark), var(--parchment));
-  border-bottom: 1px solid var(--rule);
-  box-shadow: 0 1px 3px rgba(16, 42, 80, 0.06), 0 8px 24px rgba(16, 42, 80, 0.04);
-  transition: background 0.35s;
-}
-
-.top-bar-title {
+/* ── HEADER ──
+   v2.8.4: the page's own banner header (the big logo lockup) is gone —
+   the only top bar on this page is now the shared Project top bar
+   (the .topbar block further down, ported from the hub). What remains
+   here is the line that used to sit in the banner's subtitle: one
+   slim muted hints line in the content flow under the fixed bar, so
+   the reading help is not lost. The shortcut hints appear only once
+   a keyboard is detected, so touch-only phones keep the short line. */
+.kb-hints-line {
   text-align: center;
-  padding: 0.6rem 1rem 0.3rem;
+  font-size: 0.8rem;
+  color: var(--ink-light);
+  font-style: italic;
+  padding: 0.55rem 1rem 0.1rem;
 }
-
-.top-bar-title h1 {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(1.1rem, 3vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-  margin: 0;
-}
-
-.logo-img {
-  display: block;
-  margin: 0 auto;
-  height: clamp(96px, 16vw, 144px);
-  width: auto;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.logo-img.logo-mobile { display: none; }
-
-/* (v2.7.1's mix-blend-mode attempt was removed in v2.7.2: the logo PNG is
-   transparent, so there was no white in the image to blend — the white Paul
-   saw was the top bar's own background, which v2.7.2 now tints pale blue.) */
-
-@media (max-width: 1024px) {
-  .logo-img.logo-desktop { display: none; }
-  .logo-img.logo-mobile {
-    display: block;
-    height: clamp(56px, 17vw, 76px);
-  }
-}
-
-/* Shortcut hints appear only once a keyboard is detected, so touch-only
-   phones keep the short subtitle. */
 .kb-hint { display: none; }
 body.has-kb .kb-hint { display: inline; }
 .kb-hint b { color: var(--gold); font-style: normal; font-weight: 600; }
 .kb-sep { opacity: 0.45; margin: 0 0.15rem; }
-
-.top-bar-title .subtitle {
-  font-size: 0.8rem;
-  color: var(--ink-light);
-  font-style: italic;
-}
 
 .global-controls {
   display: flex;
@@ -980,9 +940,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
    block make room for TWO stacked bars: the Project tab bar at the
    very bottom (~54px) and the chapter bar directly above it. */
 @media (max-width: 1024px) {
-  .top-bar-title { padding: 0.5rem 0.6rem 0.15rem; }
-  .top-bar-title h1 { font-size: 1rem; }
-  .top-bar-title .subtitle { font-size: 0.7rem; }
+  .kb-hints-line { font-size: 0.7rem; }
   .global-controls { gap: 0.45rem 0.5rem; padding: 0.4rem 0.6rem 0.5rem; }
   .control-label { display: none; }
   .wc-label-full { display: none; }
@@ -1040,46 +998,67 @@ body.ce-mode .chapter-num-header { display: none !important; }
 body.ce-mode .ce-title { display: block; }
 sup.vnum:empty { display: none; }
 
-/* ── 13 PAGES PROJECT BAR (v2.7.0; unified with the hub shell bar in
-   v2.8.0, item 10) ──
-   This bar is now the SAME shell bar as the Project hub's: fixed 54px
-   height, the new logo mark + "13 Pages Project" wordmark on the left,
-   the Return to Session pill slot in the middle, and the account chip
-   / Sign in pill on the right. The old Read/Play pills are gone — the
-   hub bar has none (navigation lives in the hub sidebar, and in the
-   bottom tab bar on mobile/tablet here).
-   v2.8.2 alignment pass (the hub bar went full-viewport-width fixed,
-   bible.com style, in the hub's v2.2.2): geometry and tokens checked
-   against the hub's .topbar and aligned — height 54px, padding
-   0 14px, logo 36px (auto width, no rounding — the hub's .tb-logo),
-   wordmark regular weight with the accent bold on "Project", Sign in
-   pill and chip at the hub's sizes. The background/border use this
-   page's own tokens (--panel-bg #FFFFFF / --rule #DCE5EE), which are
-   the same hexes as the hub's panel/border pair and flip correctly
-   in dark mode. z-index stays 220: it only has to clear this page's
-   own sticky banner (z 200) — stacking values are per-page. The bar
-   stays in-flow here (this page has no sidebar for it to span over,
-   and its sticky reading banner measures from it). */
-.proj-bar {
-  display: flex; align-items: center; gap: 12px;
-  height: 54px; min-height: 54px; padding: 0 14px; box-sizing: border-box;
-  background: var(--panel-bg);
-  border-bottom: 1px solid var(--rule);
-  position: relative; z-index: 220;
+/* ── 13 PAGES PROJECT TOP BAR (v2.8.4 — Paul, 16 Dec 2026: "13pages
+   Origin should share the same titlebar as the rest of the project") ──
+   This page now carries the SAME top bar as the hub pages: the hub's
+   .topbar, ported from app-common.js (markup) and app.css (styles) —
+   fixed, full-width, 54px, translucent white + blur, bottom border.
+   Left: a round home button (⌂ → hub home) in the hub's .tb-menu
+   slot — the hub's own button toggles its sidebar, which this page
+   doesn't have, so the slot carries the way home instead; it is a
+   working link, not decoration. Then the mark (36px logo + "13 Pages
+   Project" wordmark → hub home) in the hub's own flow position, the
+   Return to Session pill slot (always in the bar, so the pill fading
+   in moves nothing), and on the right the account chip / Sign in
+   pill. The #projSession / #projId logic further down is unchanged —
+   only the classes it renders with are now the hub's (.tb-session /
+   .tb-chip). Token mapping: the hub's --border / --accent / --inset-2
+   are this page's --rule / --gold / --parchment-dark (the same hexes
+   in light mode; the dark flips are this page's own, which the hub
+   doesn't need). z-index 70, the hub's value: everything on this
+   page that must overlay the bar (tooltips, toasts, the shortcuts
+   dialog) already sits at 250+, and the bottom bars never meet it.
+   The two bars this replaces — the in-flow .proj-bar strip and the
+   sticky .top-bar banner — are gone, markup and CSS alike. */
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: 10px;
+  height: 54px; padding: 0 14px; margin: 0; background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--rule); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+[data-theme="dark"] .topbar { background: rgba(19,29,39,.96); }
+.tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border: none; background: transparent; border-radius: 50%; font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; cursor: pointer; font-family: inherit; }
+.tb-menu:hover { background: var(--parchment-dark); }
+.tb-mark { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  font-size: 1.02rem; padding: 4px 10px 4px 4px; border-radius: 999px; }
+.tb-mark:hover { background: var(--parchment-dark); }
+.tb-logo { height: 36px; width: auto; display: block; }
+.tb-word b { color: var(--gold); }
+.tb-session-slot { display: flex; align-items: center; min-height: 34px; }
+.tb-session { border: 1.5px solid #E8590C; color: #E8590C; background: transparent;
+  text-decoration: none; font-weight: 700; font-size: .88rem; white-space: nowrap;
+  padding: 6px 14px; border-radius: 999px; animation: sessionIn .3s ease both; }
+.tb-session:hover { background: rgba(232,89,12,.08); }
+@keyframes sessionIn { from { opacity: 0; } to { opacity: 1; } }
+.tb-id { margin-left: auto; display: inline-flex; align-items: center; flex: none; }
+.tb-signin { text-decoration: none; color: #fff; background: var(--gold);
+  font-weight: 600; font-size: .93rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+.tb-signin:hover { background: var(--gold-dim); }
+[data-theme="dark"] .tb-signin { color: #0D141B; }
+.tb-chip { display: flex; align-items: center; gap: 8px; text-decoration: none;
+  color: var(--ink); font-weight: 600; font-size: .93rem; padding: 4px 12px 4px 5px;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--panel-bg);
+  min-width: 132px; min-height: 40px; box-sizing: border-box; }
+.tb-chip span { transition: opacity .3s ease; }
+.tb-chip:hover { border-color: var(--gold); background: var(--parchment-dark); }
+.tb-chip img { width: 30px; height: 30px; border-radius: 50%; vertical-align: middle; }
+@media (max-width: 560px) {
+  .topbar { padding: 0 8px; gap: 6px; }
+  .tb-word { display: none; } /* the logo mark alone carries the brand on small screens */
+  .tb-session { font-size: .8rem; padding: 5px 10px; }
 }
-.proj-mark { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); flex: none; }
-.proj-mark-logo { height: 36px; width: auto; display: block; }
-.proj-mark-word { font-weight: 400; letter-spacing: -0.01em; font-size: 1.02rem; white-space: nowrap; }
-.proj-mark-word b { color: var(--gold); font-weight: 700; }
-.proj-session { display: inline-flex; align-items: center; min-height: 34px; }
-.proj-session-pill { border: 1.5px solid #E8590C; color: #E8590C; background: transparent; text-decoration: none; font-weight: 700; font-size: 0.88rem; white-space: nowrap; padding: 6px 14px; border-radius: 999px; animation: projSessionIn 0.3s ease both; }
-@media (hover: hover) { .proj-session-pill:hover { background: rgba(232, 89, 12, 0.08); } }
-@keyframes projSessionIn { from { opacity: 0; } to { opacity: 1; } }
-.proj-id { margin-left: auto; display: inline-flex; align-items: center; flex: none; }
-.proj-signin { background: var(--gold); color: #fff; text-decoration: none; font-size: 0.93rem; font-weight: 600; border-radius: 999px; padding: 8px 18px; white-space: nowrap; }
-[data-theme="dark"] .proj-signin { color: #0D141B; }
-.proj-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.93rem; border: 1px solid var(--rule); background: var(--parchment); border-radius: 999px; padding: 4px 12px 4px 5px; min-height: 40px; box-sizing: border-box; }
-.proj-chip img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rule); background: var(--parchment-dark); }
+@media (max-width: 1024px) {
+  .tb-chip { min-width: 0; }
+  .tb-chip span { display: none; } /* avatar only, as the old chip behaved on tablet/mobile */
+}
 .home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
 .home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
@@ -1087,10 +1066,6 @@ sup.vnum:empty { display: none; }
    project homepage, not the reading page). Counting continues silently —
    see the words-revealed counter script — and shows on the hub profile. */
 @media (max-width: 1024px) {
-  .proj-bar { gap: 8px; padding: 0 10px; }
-  .proj-mark-word { font-size: 0.92rem; }
-  .proj-session-pill { padding: 5px 10px; font-size: 0.8rem; }
-  .proj-chip span { display: none; }
   .home-link-wrap { padding: 8px 1rem 0; }
 }
 
@@ -1162,21 +1137,15 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 
 <canvas id="projBg" aria-hidden="true"></canvas>
 
-<nav class="proj-bar" aria-label="13 Pages Project">
-  <a class="proj-mark" href="https://testinzon.github.io/revelation-reciting-game/home.html" title="13 Pages Project — Home">
-    <img class="proj-mark-logo" src="assets/logo-icon.png" alt="">
-    <span class="proj-mark-word">13 Pages <b>Project</b></span>
-  </a>
-  <span class="proj-session" id="projSession"></span>
-  <span class="proj-id" id="projId"><a class="proj-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a></span>
-</nav>
+<header class="topbar">
+  <a class="tb-menu" href="https://testinzon.github.io/revelation-reciting-game/home.html" aria-label="13 Pages Project — Home" title="13 Pages Project — Home">⌂</a>
+  <a class="tb-mark" href="https://testinzon.github.io/revelation-reciting-game/home.html" title="13 Pages Project — Home"><img class="tb-logo" src="assets/logo-icon.png" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
+  <span class="tb-session-slot" id="projSession"></span>
+  <span class="tb-id" id="projId"><a class="tb-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a></span>
+</header>
 
-<div class="top-bar">
-  <div class="top-bar-title">
-    <img class="logo-img logo-desktop" src="assets/logo-full.png" alt="13 Pages Origin">
-    <img class="logo-img logo-mobile" src="assets/logo-full.png" alt="13 Pages Origin">
-    <p class="subtitle">Click blacked-out words to reveal<span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> next <span class="kb-sep">·</span> <b>←</b> undo <span class="kb-sep">·</span> <b>R</b> randomise</span></p>
-  </div>
+<p class="kb-hints-line">Click blacked-out words to reveal<span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> next <span class="kb-sep">·</span> <b>←</b> undo <span class="kb-sep">·</span> <b>R</b> randomise</span></p>
+
   <div class="global-controls">
     <div class="control-group">
       <span class="control-label">Version</span>
@@ -1219,7 +1188,6 @@ button:focus-visible, a:focus-visible, select:focus-visible {
       <button class="ctrl-btn help-btn" id="helpToggle" aria-label="Keyboard shortcuts"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.05a3.05 3.05 0 1 1 4.05 2.88c-.65.23-1.05.84-1.05 1.53v.79" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.35" r="1.2"/></svg></button>
     </span>
   </div>
-</div>
 
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2115,8 +2083,8 @@ function updateFloatRandomise(){
   const panel=panels[currentChapterIdx];
   const btn=panel?panel.querySelector('.randomise-btn'):null;
   if(!btn){fab.classList.remove('show');return;}
-  // Use the sticky top bar's lower edge when it's actually stuck, otherwise the viewport top
-  const topBar=document.querySelector('.top-bar');
+  // Use the fixed Project top bar's lower edge as the top of the usable band
+  const topBar=document.querySelector('.topbar');
   const barBottom=topBar?topBar.getBoundingClientRect().bottom:0;
   const topEdge=Math.max(0,barBottom);
   const r=btn.getBoundingClientRect();
@@ -2663,10 +2631,10 @@ function init(){
     scrollRAF=requestAnimationFrame(step);
   }
 
-  // The sticky header and the bottom bar cover part of the window, so the
-  // usable reading band is narrower than the viewport.
+  // The fixed Project top bar and the bottom bar cover part of the window,
+  // so the usable reading band is narrower than the viewport.
   function readingBand(){
-    const bar=document.querySelector('.top-bar');
+    const bar=document.querySelector('.topbar');
     const bb=document.getElementById('bottomBar');
     const top=bar?Math.max(0,bar.getBoundingClientRect().bottom):0;
     let bottom=window.innerHeight;
@@ -3163,7 +3131,7 @@ init();
     } catch(e){}
     if (s && s.code) {
       var a = document.createElement("a");
-      a.className = "proj-session-pill";
+      a.className = "tb-session";
       a.href = HUB + "game.html";
       a.textContent = "↩ Return to Session";
       a.title = "You have a Showdown session waiting";
@@ -3179,7 +3147,7 @@ init();
   function setChip(name, avatarId){
     if (!idSlot || !name) return;
     var a = document.createElement("a");
-    a.className = "proj-chip"; a.href = HUB_SETTINGS; a.title = "Your profile & settings on the project hub";
+    a.className = "tb-chip"; a.href = HUB_SETTINGS; a.title = "Your profile & settings on the project hub";
     var img = document.createElement("img");
     img.src = HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "lion") + ".png";
     img.alt = "";

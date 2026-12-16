@@ -11,6 +11,16 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🔀 [2.8.3] — 2026-12-16 — Firebase migration #2: Origin now writes to project "thirteen-pages-project" (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Companion release: the hub's v2.2.4. Paul's instruction (16 Dec 2026, ~4:30 PM AEDT): remake the Firebase project AGAIN so the built-in sign-in email reads "Sign in to thirteen-pages-project" / "Your thirteen-pages-project team". A NEW Firebase project (name "13 Pages Project", ID `thirteen-pages-project`, number 103761977063) replaces `the-13-pages-project` project-wide. BOTH older projects (`the-13-pages-project` and `revelation-reciting-game`) are kept fully intact as fallbacks. This release also carries the still-pending v2.8.2 build (true parallax + project-bar alignment).
+
+- 🔧 **Config change (this page):** the inline `FIREBASE_CONFIG` in `index.html` — the same project/config block as the hub — now points at thirteen-pages-project (new apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId, appId). Nothing else in the page changed. This page contains no reference to the old sign-in sender address (the spam-folder notes live on the hub's sign-in screen only).
+- 📊 **Words-revealed keeps working:** this page's writes to `users/<uid>/stats/wordsRevealed` and `users/<uid>/trackers/words` now land in the NEW project's database, whose published rules are the same rules file as the hub's (stats owner-only, trackers public). The three existing user records (paulinzon, TesterA, Joy) were copied across in the same run.
+- ⚠️ **Known consequence:** the shared session on this test origin now authenticates against the new project — a fresh sign-in on the hub is needed once; profiles/stats were copied across (under the old uids — see the hub v2.2.4 note).
+
+---
+
 ## 🌊 [2.8.2] — 2026-12-16 — True parallax dot matrix + project bar aligned with the hub's full-width top bar (test copy)
 
 **Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING.** Companion release: the hub's v2.2.2. Paul, after using v2.2.x live (16 Dec 2026): "Make dot matrix true parallax and not move regardless of scroll state", and "I like the bible.com implementation of top bar and collapsible nav bar. that it runs whole way through the top."

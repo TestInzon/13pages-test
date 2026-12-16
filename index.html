@@ -1003,11 +1003,12 @@ sup.vnum:empty { display: none; }
    This page now carries the SAME top bar as the hub pages: the hub's
    .topbar, ported from app-common.js (markup) and app.css (styles) —
    fixed, full-width, 54px, translucent white + blur, bottom border.
-   Left: a round home button (⌂ → hub home) in the hub's .tb-menu
-   slot — the hub's own button toggles its sidebar, which this page
-   doesn't have, so the slot carries the way home instead; it is a
-   working link, not decoration. Then the mark (36px logo + "13 Pages
-   Project" wordmark → hub home) in the hub's own flow position, the
+   Left: the hub's hamburger (☰) in the .tb-menu slot, opening the
+   Project nav drawer ported below (v2.8.5 — the home button this
+   slot carried in v2.8.4 is gone; the mark beside it still links to
+   the hub home, so no navigation was lost). Then the mark (36px logo
+   + "13 Pages Project" wordmark → hub home) in the hub's own flow
+   position, the
    Return to Session pill slot (always in the bar, so the pill fading
    in moves nothing), and on the right the account chip / Sign in
    pill. The #projSession / #projId logic further down is unchanged —
@@ -1050,6 +1051,39 @@ sup.vnum:empty { display: none; }
 .tb-chip span { transition: opacity .3s ease; }
 .tb-chip:hover { border-color: var(--gold); background: var(--parchment-dark); }
 .tb-chip img { width: 30px; height: 30px; border-radius: 50%; vertical-align: middle; }
+/* ── Project nav drawer (v2.8.5 — Paul, 16 Dec 2026: "Hamburger menu
+   seems to be absent in the 13 pages origin page") ──
+   The hub's sidebar, ported as an OVERLAY drawer: this is a reading
+   page, so the drawer slides over the content via transform at every
+   width and never reflows it (the hub's ≥900px push-aside states stay
+   on the hub). Same nav, same order, same styling as the hub's
+   sidebar (app.css), with the same token mapping as the top bar above
+   (hub --border → --rule, --accent → --gold, --inset-2 →
+   --parchment-dark; the surface is --panel-bg so dark mode matches
+   the bar). Per the hub's v2.2.6 declutter there is NO head/logo
+   block — the nav starts at the top, and the bar above keeps the
+   brand (z-order is the hub's own: bar 70 > drawer 60 > backdrop 55).
+   The hamburger toggles body.sb-drawer-open; backdrop click, Esc and
+   choosing a link all close it — the hub's exact drawer behaviour,
+   wired in the shell script below. */
+.sidebar { position: fixed; left: 0; top: 54px; bottom: 0; width: min(280px, 84vw); z-index: 60;
+  background: var(--panel-bg); border-right: 1px solid var(--rule); display: flex; flex-direction: column;
+  padding: 14px 10px 12px; transform: translateX(-106%);
+  transition: transform .3s ease; }
+body.sb-drawer-open .sidebar { transform: none; box-shadow: 0 0 44px rgba(16,42,80,.28); }
+.sb-nav { display: flex; flex-direction: column; gap: 4px; }
+.sb-item { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink-mid);
+  font-weight: 600; font-size: .96rem; padding: 9px 10px; border-radius: 12px; white-space: nowrap; }
+.sb-item:hover { background: var(--parchment-dark); color: var(--ink); }
+.sb-item.active { background: var(--gold); color: #fff; }
+.sb-icon { flex: none; width: 24px; text-align: center; font-size: 1.08rem; }
+.sb-label { overflow: hidden; text-overflow: ellipsis; }
+.sb-backdrop { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(16,24,32,.42);
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+body.sb-drawer-open .sb-backdrop { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sb-backdrop { transition: none; }
+}
 @media (max-width: 560px) {
   .topbar { padding: 0 8px; gap: 6px; }
   .tb-word { display: none; } /* the logo mark alone carries the brand on small screens */
@@ -1138,11 +1172,22 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 <canvas id="projBg" aria-hidden="true"></canvas>
 
 <header class="topbar">
-  <a class="tb-menu" href="https://testinzon.github.io/revelation-reciting-game/home.html" aria-label="13 Pages Project — Home" title="13 Pages Project — Home">⌂</a>
+  <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-expanded="false" aria-controls="projSidebar">☰</button>
   <a class="tb-mark" href="https://testinzon.github.io/revelation-reciting-game/home.html" title="13 Pages Project — Home"><img class="tb-logo" src="assets/logo-icon.png" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
   <span class="tb-session-slot" id="projSession"></span>
   <span class="tb-id" id="projId"><a class="tb-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a></span>
 </header>
+
+<div class="sb-backdrop" id="sbBackdrop"></div>
+<aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
+  <nav class="sb-nav">
+    <a class="sb-item" href="https://testinzon.github.io/revelation-reciting-game/home.html"><span class="sb-icon">🏠</span><span class="sb-label">Home</span></a>
+    <a class="sb-item" href="https://testinzon.github.io/revelation-reciting-game/home.html#friends"><span class="sb-icon">👥</span><span class="sb-label">Friends</span></a>
+    <a class="sb-item active" href="https://testinzon.github.io/13pages-test/" aria-current="page"><span class="sb-icon">📖</span><span class="sb-label">13 Pages Origin</span></a>
+    <a class="sb-item" href="https://testinzon.github.io/revelation-reciting-game/game.html"><span class="sb-icon">🎮</span><span class="sb-label">13 Pages Showdown</span></a>
+    <a class="sb-item" href="https://testinzon.github.io/revelation-reciting-game/settings.html"><span class="sb-icon">⚙️</span><span class="sb-label">Settings</span></a>
+  </nav>
+</aside>
 
 <p class="kb-hints-line">Click blacked-out words to reveal<span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> next <span class="kb-sep">·</span> <b>←</b> undo <span class="kb-sep">·</span> <b>R</b> randomise</span></p>
 
@@ -3141,6 +3186,29 @@ init();
     }
   }
   renderSessionPill();
+
+  /* ── Project nav drawer (v2.8.5) ──
+     The hamburger in the top bar opens the Project nav drawer — the
+     hub's sidebar as an overlay (see the CSS note up top). Backdrop
+     click, Esc and choosing a link all close it, exactly as on the
+     hub; the reading page underneath never moves. */
+  var sbToggle = document.getElementById("sbToggleBtn");
+  function setDrawer(open){
+    document.body.classList.toggle("sb-drawer-open", open);
+    if (sbToggle) sbToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (sbToggle) sbToggle.addEventListener("click", function(){
+    setDrawer(!document.body.classList.contains("sb-drawer-open"));
+  });
+  var sbBackdrop = document.getElementById("sbBackdrop");
+  if (sbBackdrop) sbBackdrop.addEventListener("click", function(){ setDrawer(false); });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") setDrawer(false);
+  });
+  var sbLinks = document.querySelectorAll(".sb-item");
+  for (var si = 0; si < sbLinks.length; si++) {
+    sbLinks[si].addEventListener("click", function(){ setDrawer(false); });
+  }
 
   /* ── Identity chip (project bar) ── */
   var idSlot = document.getElementById("projId");

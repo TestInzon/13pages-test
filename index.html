@@ -100,6 +100,10 @@
   --arrow-hover: var(--gold);
   --bottom-bar-bg: var(--panel-bg);
   --bottom-bar-border: var(--rule);
+  /* v2.8.11: the floating pills' surface (hub SHELL-SPEC v2.5.0 —
+     the hub's --pill-bg / --pill-shadow, values verbatim). */
+  --pill-bg: rgba(255,255,255,.96);
+  --pill-shadow: 0 2px 6px rgba(16,42,80,.07), 0 10px 28px rgba(16,42,80,.09);
 }
 
 [data-theme="dark"] {
@@ -127,6 +131,8 @@
   --arrow-bg: rgba(13,20,27,0.88);
   --bottom-bar-bg: #131D27;
   --bottom-bar-border: #263646;
+  --pill-bg: rgba(19,29,39,.96);
+  --pill-shadow: 0 2px 6px rgba(0,0,0,.50), 0 10px 28px rgba(0,0,0,.42);
 }
 
 html { scroll-behavior: smooth; overflow-x: hidden; }
@@ -1130,11 +1136,28 @@ sup.vnum:empty { display: none; }
    mini-settings panel, like the hub's. The one dark value the spec
    fixes — the bar's dark background rgba(19,29,39,.96) — is below;
    the remaining dark flips use this page's own dark tokens, as the
-   drawer already did. */
+   drawer already did.
+   v2.8.11 addendum (hub SHELL-SPEC v2.5.0 — Paul, 16 Dec 2026:
+   "float both sides as pills"): the bar is no longer a solid strip.
+   The .topbar container is a transparent, click-through 54px zone
+   (no background, no bottom border, no bar-level blur,
+   pointer-events:none) and the surface the bar used to carry moved
+   ONTO floating pills inside it: the menu button + mark travel in
+   ONE pill (.tb-pill-left), and on the right the Return to Session
+   pill, the profile chip and the Sign in pill each float as their
+   own pill with the same treatment (the Sign in pill keeps its
+   accent fill and gains the shared pill shadow). Pill surface routes
+   through --pill-bg / --pill-shadow, defined in both themes above
+   with the hub's values verbatim. The reserved zone is UNCHANGED —
+   still 54px, same padding, the drawer still hangs below it — so
+   nothing on the page moves. */
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: 10px;
-  height: 54px; padding: 0 14px; margin: 0; background: rgba(255,255,255,.96);
-  border-bottom: 1px solid var(--rule); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-[data-theme="dark"] .topbar { background: rgba(19,29,39,.96); }
+  height: 54px; padding: 0 14px; margin: 0; background: transparent;
+  pointer-events: none; }
+.tb-pill-left { flex: none; display: flex; align-items: center; gap: 4px;
+  padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--pill-bg);
+  border: 1px solid var(--rule); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: var(--pill-shadow); pointer-events: auto; }
 .tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.05rem;
   display: flex; align-items: center; justify-content: center;
   font-family: inherit; font-weight: 600; letter-spacing: .01em; cursor: pointer;
@@ -1149,19 +1172,26 @@ sup.vnum:empty { display: none; }
 .tb-logo { height: 36px; width: auto; display: block; }
 .tb-word b { color: var(--gold); }
 .tb-session-slot { display: flex; align-items: center; min-height: 34px; }
-.tb-session { border: 1.5px solid #E8590C; color: #E8590C; background: transparent;
+.tb-session { border: 1.5px solid #E8590C; color: #E8590C; background: var(--pill-bg);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow); pointer-events: auto;
   text-decoration: none; font-weight: 700; font-size: .88rem; white-space: nowrap;
   padding: 6px 14px; border-radius: 999px; animation: sessionIn .3s ease both; }
 .tb-session:hover { background: rgba(232,89,12,.08); }
 @keyframes sessionIn { from { opacity: 0; } to { opacity: 1; } }
 .tb-id { margin-left: auto; display: inline-flex; align-items: center; flex: none; }
 .tb-signin { text-decoration: none; color: #fff; background: var(--gold);
-  font-weight: 600; font-size: .93rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+  font-weight: 600; font-size: .93rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap;
+  /* v2.8.11: a floating pill in its own right — the accent fill is
+     its identity, so it takes the shared pill shadow (no surface
+     fill / blur of its own) and re-enables pointer events inside
+     the bar's click-through gaps. */
+  box-shadow: var(--pill-shadow); pointer-events: auto; }
 .tb-signin:hover { background: var(--gold-dim); }
 [data-theme="dark"] .tb-signin { color: #0D141B; }
 .tb-chip { margin-left: auto; display: flex; align-items: center; gap: 8px; text-decoration: none;
   color: var(--ink); font-weight: 600; font-size: .93rem; padding: 4px 12px 4px 5px;
-  border: 1px solid var(--rule); border-radius: 999px; background: var(--panel-bg);
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--pill-bg);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow); pointer-events: auto;
   font-family: inherit; cursor: pointer;
   /* The hub's fixed slot (its v2.0.4, no-snapping rule): the chip is
      rendered at its final size immediately and its contents crossfade
@@ -1319,8 +1349,10 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 <canvas id="projBg" aria-hidden="true"></canvas>
 
 <header class="topbar">
+  <span class="tb-pill-left">
   <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" aria-expanded="false" aria-controls="projSidebar">☰</button>
   <a class="tb-mark" href="https://testinzon.github.io/revelation-reciting-game/home.html" title="13 Pages Project — Home"><img class="tb-logo" src="assets/logo-icon.png" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
+  </span>
   <span class="tb-session-slot" id="projSession"></span>
   <span class="tb-id" id="projId"><a class="tb-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a></span>
 </header>
@@ -2377,14 +2409,18 @@ function randomiseCh(ci,silent){
 let animating=false;
 function goChapter(ci,animate){
   const b=chapterBounds();
-  if(ci<b.min||ci>b.max||animating)return;
+  if(ci<b.min||ci>b.max)return;
   if(ci===currentChapterIdx){return;}
   currentChapterIdx=ci;
-  if(animate){
+  if(animate&&!animating){
     animating=true;
     positionTrack(true);
     setTimeout(()=>{animating=false;},300);
   }else{
+    // Not animated — or a previous chapter animation is still settling
+    // (a button tap straight after a swipe or a ','/'.' press). The
+    // request must still land: snap instantly instead of swallowing
+    // it, which is how the buttons used to "sometimes" do nothing.
     positionTrack();
   }
   updateArrows();
@@ -2438,9 +2474,13 @@ document.addEventListener('touchmove',e=>{
     return;
   }
   if(!dragging)return;
-  // Boundary: don't drag past first/last chapter
+  // Boundary: don't drag past the first/last REACHABLE chapter — the
+  // same bounds the buttons use (an exam level's edge, not just the
+  // book's). Checking the whole book here used to let a swipe drag —
+  // and on release, commit — into a chapter outside the exam level.
   const targetCi=dx<0?currentChapterIdx+1:currentChapterIdx-1;
-  if(targetCi<0||targetCi>=chs().length){return;}
+  const b=chapterBounds();
+  if(targetCi<b.min||targetCi>b.max){return;}
   const track=document.getElementById('swipeTrack');
   const baseOffset=-(currentChapterIdx*100);
   const pxToPct=(dx/window.innerWidth)*100;
@@ -2454,8 +2494,9 @@ document.addEventListener('touchend',e=>{
   const ratio=Math.abs(dx)/sw;
   const targetCi=dx<0?currentChapterIdx+1:currentChapterIdx-1;
   const track=document.getElementById('swipeTrack');
+  const b=chapterBounds();
 
-  if(ratio>=SWIPE_THRESHOLD&&targetCi>=0&&targetCi<chs().length){
+  if(ratio>=SWIPE_THRESHOLD&&targetCi>=b.min&&targetCi<=b.max){
     // Commit
     animating=true;
     currentChapterIdx=targetCi;
@@ -2589,6 +2630,15 @@ function init(){
   // away from an exam level) would otherwise index past this single-chapter
   // scope's only chapter.
   if(isCE(currentTranslation))currentChapterIdx=0;
+  // Same for an exam level: a position saved outside the level it
+  // belongs to (older builds could swipe past a level's edge and save
+  // the result) would otherwise strand the reader outside the level —
+  // forward button dead, chapter selector blank. Clamp back inside.
+  if(globalPct==='exam'){
+    const eb=chapterBounds();
+    if(currentChapterIdx<eb.min)currentChapterIdx=eb.min;
+    if(currentChapterIdx>eb.max)currentChapterIdx=eb.max;
+  }
   applyTheme();
   applyWordCount();
   applySealedMode();

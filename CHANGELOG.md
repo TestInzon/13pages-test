@@ -11,6 +11,31 @@ Version controlling follows Paul's standard rule (12 Dec 2026): every change + c
 
 ---
 
+## 🖼️ [2.8.7] — 2026-12-16 — The hero logo arrives, with "Origin" under it (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING (16 Dec 2026, ~5:53 PM AEDT).** Paul (16 Dec 2026): "And I think the hero logo is missing from 13 pages origin let's make it consistent", and (~5:54 PM AEDT): "With the word Origin under it". The hub pages carry the enlarged bare hero (hub v2.2.6); this page — whose big logo lockup was removed with its old banner in v2.8.4 — had none.
+
+- 🖼️ **The hub's hero, ported exactly:** a `.logo-band` at the top of the content flow, directly under the fixed titlebar and above the hints line, holding `assets/logo-full.png` (already in this repo's assets) — **centred, 132px tall (102px on ≤640px screens), no background tile, border or gradient**, with the hub's gentle `bandfade`. The CSS values are the hub's own (from `app.css`), and the img carries `aspect-ratio: 1323 / 983` plus its width/height attributes. The band is **in-flow** — it scrolls away with the reading text; only the titlebar stays pinned.
+- 🔤 **"Origin" under the lockup:** the word **Origin** is set directly under the logo inside the band, distinguishing this page's hero from the hub's — Lexend, 600 weight, **1.08rem** (0.98rem on small screens), letterspaced (0.42em, with the trailing space compensated so it stays optically centred), in the **Muse blue accent** (`--gold` — #0064D1 light / #4C9AFF dark, the accent the Project wordmark uses), fading in with the lockup.
+- 📏 **Locked dimensions (no-snapping rule):** the band's height is fixed at **188px** — the hub's 160px plus the word's line — and **156px** on small screens (hub 130px + the word's line), so the hero's full space, word included, is reserved before anything loads and nothing shifts.
+- 🚫 **Untouched:** the titlebar + hamburger + drawer, the hints line, the reading controls, the blackout/reveal logic, the `#projBg` canvas, and the Firebase config (byte-identical — still project `thirteen-pages-project`).
+- ✅ **Verification:** a dedicated suite (`/tmp/rrg-test/check-v287.js`) — **21/21**: exactly one band; hub dimensions (132px / 102px, aspect-ratio, width/height attrs); band CSS free of background/border/gradient; the word present, letterspaced, in `--gold`, inside the locked band height; hero in-flow, below the titlebar and above the hints line; hamburger + drawer present; zero `proj-tabbar` references (v2.8.6 holds); all 3 inline scripts parse. Regressions: `check-v285.js` **41 passed, 2 failed** — the same two superseded tab-bar checks as in v2.8.6, nothing new — with its FIREBASE_CONFIG byte-identity check passing; `func-v285.js` **9/9**.
+- 📂 **Files:** `index.html` — 349,881 bytes — SHA-256 `66ae83edb11c2072…`. `translations.json` unchanged.
+
+---
+
+## 🧹 [2.8.6] — 2026-12-16 — The bottom tab bar goes: the drawer covers navigation now (test copy)
+
+**Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING (16 Dec 2026, ~5:52 PM AEDT).** Paul (16 Dec 2026): "Let's also remove that home read play bottom bar in the 13 pages origin". Rationale: with the Project hamburger + drawer in place (v2.8.5), the Home / Read / Play bottom tab bar (v2.8.0, item 17) is a second, redundant navigation.
+
+- 🗑️ **The tab bar is removed completely:** the `<nav class="proj-tabbar">` markup (🏠 Home · 📖 Read · 🎮 Play) and its whole CSS block (`.proj-tabbar` base rule + the ≤1024px fixed-bar rules, including the safe-area padding) are deleted. There was no tab-bar JS to remove — the "current" tab was hardcoded in the markup (`a.on` on Read), and a repo-wide grep now finds **zero** `proj-tabbar` / `tabbar` references. The chapter bar (`.bottom-bar`, prev/next chapter) is a different element and is **not** touched.
+- 📏 **The stacked offsets are reclaimed (~54px each):** inside the ≤1024px block, everything that sat above the two stacked bars drops by the tab bar's height — the chapter bar now sits at `bottom: 0` (was 54px); `.save-indicator` 114px → 60px; `.float-cluster` 126px → 72px, and its bar-hidden (`.bb-away`) drop 74px → 20px; `.zoom-readout` 114px → 60px, its `.bb-away` 74px → 20px. The RESPONSIVE header comment now records the one-bar layout. The chapter panel's own 5rem bottom padding stays — it clears the chapter bar, which remains. `readingBand()` needed no change: it measures the chapter bar's live rect, so it follows it to the bottom automatically.
+- 🚫 **Untouched:** the fixed 54px titlebar, the hamburger + drawer, the hints line, the reading controls, the blackout/reveal logic, the `#projBg` parallax canvas, and the Firebase config (still project `thirteen-pages-project`).
+- ✅ **Verification:** grep proof — zero `proj-tabbar`/`tabbar` references remain; all 3 inline scripts parse. The v2.8.5 suites rerun: `func-v285.js` **9/9** (drawer wiring intact) and `check-v285.js` **41 passed, 2 failed** — both failures are that suite's own tab-bar checks ("bottom tab bar + #projBg preserved" and "DOM: bottom tab bar intact (3 links)"), superseded by this removal and reported as-is; the old suite was not edited, and its `#projBg` half still passes via the separate "#projBg + reading controls present" check.
+- 📂 **Files:** `index.html` — 348,205 bytes — SHA-256 `e7ec69f2f2757f84…`. `translations.json` unchanged.
+
+---
+
 ## 🍔 [2.8.5] — 2026-12-16 — The hamburger arrives: Origin gains the Project nav drawer (test copy)
 
 **Status: 🏗️ BUILT LOCALLY — DEPLOYMENT PENDING (16 Dec 2026, ~5:49 PM AEDT).** Paul, after using v2.8.4 live: "Hamburger menu seems to be absent in the 13 pages origin page". Companion context: the hub pages are unchanged (their sidebar is the original; this page was still missing it).

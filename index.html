@@ -1165,8 +1165,19 @@ sup.vnum:empty { display: none; }
 .tb-menu:hover { background: #EFF5FB; border-color: var(--gold); }
 [data-theme="dark"] .tb-menu { background: var(--panel-bg); border-color: var(--rule); }
 [data-theme="dark"] .tb-menu:hover { background: var(--parchment-dark); border-color: var(--gold); }
+/* v2.8.13: the mark's highlight (its :hover background, clipped to the
+   999px radius) now fully contains the logo. With padding-left 4px the
+   logo's left corners (at ±18px from centre) sat at x=4px, OUTSIDE the
+   rounded cap's curve — the cap boundary at that height is x≈9.35px
+   (radius 22px on the 44px-tall mark) — so part of the logo visibly
+   poked past the light-blue highlight. Padding-left is now 12px
+   (clears the curve with ~2.6px to spare); vertical/right padding
+   unchanged, so the mark stays 44px tall and the pill stays 50px.
+   Mirrors hub v2.5.5 (.tb-mark in the hub's app.css / SHELL-SPEC.md);
+   the hub build had not landed when this was derived, so the 12px
+   value is geometry-derived — see the v2.8.13 CHANGELOG entry. */
 .tb-mark { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
-  font-size: 1.02rem; padding: 4px 10px 4px 4px; border-radius: 999px; }
+  font-size: 1.02rem; padding: 4px 10px 4px 12px; border-radius: 999px; }
 .tb-mark:hover { background: #EFF5FB; }
 [data-theme="dark"] .tb-mark:hover { background: var(--parchment-dark); }
 .tb-logo { height: 36px; width: auto; display: block; }
@@ -1231,14 +1242,31 @@ sup.vnum:empty { display: none; }
    the reading page and slides via transform — the hidden offset
    grows to clear the card's own shadow (translateX(calc(-100% -
    48px))), so a closed drawer leaves no shadow sliver on the edge.
-   Width stays min(280px, 84vw) — the spec's by-design difference. */
+   Width stays min(280px, 84vw) — the spec's by-design difference.
+   v2.8.14 addendum (Paul, 16 Dec 2026, ~9:49 PM AEDT: "make the top
+   left pill's popup box appear the same way as the top right pill …
+   and no need for the mini version … just show or hide"): the drawer
+   no longer slides in from the left edge. It appears IN PLACE with
+   the mini-settings panel's own entrance (the .pp-panel values
+   below): opacity 0 → 1 with a slight rise/settle —
+   translateY(-6px) scale(.985) → none — over .22s ease, visibility
+   dropping only after the fade on close, exactly the panel's close
+   behaviour. transform-origin is top left, the mirror of the
+   panel's top right (each popup grows from the pill that opens it).
+   The v2.8.12 slide offset and its shadow-sliver concern are moot:
+   closed, the card is invisible and non-interactive where it sits.
+   Show/hide only, as Origin's drawer has always been — there is no
+   mini state. The backdrop is unchanged (its own .3s fade). */
 .sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: min(280px, 84vw); z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
-  padding: 14px 10px 12px; transform: translateX(calc(-100% - 48px));
-  transition: transform .3s ease; }
-body.sb-drawer-open .sidebar { transform: none; }
+  padding: 14px 10px 12px;
+  opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top left;
+  pointer-events: none; visibility: hidden;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
+body.sb-drawer-open .sidebar { opacity: 1; transform: none; pointer-events: auto; visibility: visible;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
 .sb-item { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink-mid);
   font-weight: 600; font-size: .96rem; padding: 9px 10px; border-radius: 12px; white-space: nowrap; }

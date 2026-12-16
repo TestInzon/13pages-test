@@ -1047,7 +1047,19 @@ sup.vnum:empty { display: none; }
    the Return to Session pill slot in the middle, and the account chip
    / Sign in pill on the right. The old Read/Play pills are gone — the
    hub bar has none (navigation lives in the hub sidebar, and in the
-   bottom tab bar on mobile/tablet here). */
+   bottom tab bar on mobile/tablet here).
+   v2.8.2 alignment pass (the hub bar went full-viewport-width fixed,
+   bible.com style, in the hub's v2.2.2): geometry and tokens checked
+   against the hub's .topbar and aligned — height 54px, padding
+   0 14px, logo 36px (auto width, no rounding — the hub's .tb-logo),
+   wordmark regular weight with the accent bold on "Project", Sign in
+   pill and chip at the hub's sizes. The background/border use this
+   page's own tokens (--panel-bg #FFFFFF / --rule #DCE5EE), which are
+   the same hexes as the hub's panel/border pair and flip correctly
+   in dark mode. z-index stays 220: it only has to clear this page's
+   own sticky banner (z 200) — stacking values are per-page. The bar
+   stays in-flow here (this page has no sidebar for it to span over,
+   and its sticky reading banner measures from it). */
 .proj-bar {
   display: flex; align-items: center; gap: 12px;
   height: 54px; min-height: 54px; padding: 0 14px; box-sizing: border-box;
@@ -1056,18 +1068,18 @@ sup.vnum:empty { display: none; }
   position: relative; z-index: 220;
 }
 .proj-mark { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); flex: none; }
-.proj-mark-logo { width: 36px; height: 36px; border-radius: 10px; display: block; }
-.proj-mark-word { font-weight: 700; letter-spacing: -0.01em; font-size: 1.02rem; white-space: nowrap; }
+.proj-mark-logo { height: 36px; width: auto; display: block; }
+.proj-mark-word { font-weight: 400; letter-spacing: -0.01em; font-size: 1.02rem; white-space: nowrap; }
 .proj-mark-word b { color: var(--gold); font-weight: 700; }
 .proj-session { display: inline-flex; align-items: center; min-height: 34px; }
 .proj-session-pill { border: 1.5px solid #E8590C; color: #E8590C; background: transparent; text-decoration: none; font-weight: 700; font-size: 0.88rem; white-space: nowrap; padding: 6px 14px; border-radius: 999px; animation: projSessionIn 0.3s ease both; }
 @media (hover: hover) { .proj-session-pill:hover { background: rgba(232, 89, 12, 0.08); } }
 @keyframes projSessionIn { from { opacity: 0; } to { opacity: 1; } }
 .proj-id { margin-left: auto; display: inline-flex; align-items: center; flex: none; }
-.proj-signin { background: var(--gold); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 700; border-radius: 999px; padding: 7px 16px; white-space: nowrap; }
+.proj-signin { background: var(--gold); color: #fff; text-decoration: none; font-size: 0.93rem; font-weight: 600; border-radius: 999px; padding: 8px 18px; white-space: nowrap; }
 [data-theme="dark"] .proj-signin { color: #0D141B; }
-.proj-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.9rem; border: 1px solid var(--rule); background: var(--parchment); border-radius: 999px; padding: 4px 12px 4px 5px; min-height: 38px; box-sizing: border-box; }
-.proj-chip img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--rule); background: var(--parchment-dark); }
+.proj-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.93rem; border: 1px solid var(--rule); background: var(--parchment); border-radius: 999px; padding: 4px 12px 4px 5px; min-height: 40px; box-sizing: border-box; }
+.proj-chip img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rule); background: var(--parchment-dark); }
 .home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
 .home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
@@ -3247,7 +3259,16 @@ init();
    is 100lvh and the resize handler ignores height-only changes of
    ≤120 px (mobile URL-bar jitter) — the grid rebuilds only on a width
    change or a genuine large height change, so scrolling never repaints
-   the field at a new size. */
+   the field at a new size.
+   True parallax (v2.8.2, Paul: "Make dot matrix true parallax and not
+   move regardless of scroll state"): the canvas itself stays exactly
+   as stabilised — fixed, large-viewport sized, resize-guarded — while
+   the drawn field drifts at 0.15× the scroll distance, lerped toward
+   the target each frame so it glides and never jumps; the offset wraps
+   modulo the grid spacing, so no gap can open at the edges and the
+   density is identical at any scroll position. Identical constants to
+   the hub copy (its v2.2.2). prefers-reduced-motion: one static frame,
+   no parallax. */
 (function initProjectBackground(){
   var canvas = document.getElementById('projBg');
   if (!canvas || typeof canvas.getContext !== 'function') return;
@@ -3259,6 +3280,21 @@ init();
   var W = 0, H = 0, dots = [];
   var builtW = 0, builtH = 0, spacing = 24, ampY = 0, ampX = 0;
   var raf = null, running = false, startT = 0, lastDraw = -100;
+
+  /* True parallax (v2.8.2): the field drifts at PARALLAX × the scroll
+     distance. parCur lerps toward that target every animation frame,
+     so the field glides — it never jumps, and when scrolling stops it
+     settles the last few pixels gently. The drawn offset wraps modulo
+     the grid spacing (see draw()), so the drift is seamless. Same
+     constants as the hub copy. */
+  var PARALLAX = 0.15, PAR_LERP = 0.12;
+  var parCur = 0;
+  function scrollPos(){
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (y) return y;
+    var de = document.documentElement;
+    return de ? (de.scrollTop || 0) : 0;
+  }
 
   function reduced(){ return !!(mq && mq.matches); }
   function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
@@ -3279,7 +3315,10 @@ init();
     ampX = spacing * 0.09;
     dots = [];
     var cx = W / 2;
-    for (var y = spacing / 2; y < H + spacing; y += spacing) {
+    /* Rows start one spacing ABOVE the viewport: the parallax offset
+       (always < one spacing, wrapped) shifts the whole field up, and
+       the extra row keeps the top edge covered at any offset. */
+    for (var y = -spacing / 2; y < H + spacing; y += spacing) {
       for (var x = spacing / 2; x < W + spacing; x += spacing) {
         /* Faintest behind the central reading column, stronger to the edges. */
         var edge = Math.min(1, Math.abs(x - cx) / (W * 0.40));
@@ -3291,6 +3330,10 @@ init();
 
   function draw(t){
     ctx.clearRect(0, 0, W, H);
+    /* Parallax shift for this frame: parCur wrapped into [0, spacing).
+       Reduced motion never parallaxes — its single frame is the plain
+       settled wave. */
+    var parOff = reduced() ? 0 : (((parCur % spacing) + spacing) % spacing);
     var rgb = isDark() ? '76,154,255' : '0,100,209'; /* #4C9AFF dark / #0064D1 light */
     ctx.fillStyle = '#000';
     for (var i = 0; i < dots.length; i++) {
@@ -3312,7 +3355,7 @@ init();
       var dx = ampX * Math.sin(phB + 1.3);       /* |dx| ≤ ampX = 0.09 × spacing */
       ctx.beginPath();
       ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
-      ctx.arc(d.x + dx, d.y + dy, 0.7 + n * 1.5, 0, 6.2831853);
+      ctx.arc(d.x + dx, d.y + dy - parOff, 0.7 + n * 1.5, 0, 6.2831853);
       ctx.fill();
     }
   }
@@ -3320,6 +3363,9 @@ init();
   function frame(now){
     if (!running) return;
     if (!startT) startT = now;
+    /* Glide the parallax offset toward its target every frame (the
+       draw itself stays throttled to ~30 fps below). */
+    parCur += (scrollPos() * PARALLAX - parCur) * PAR_LERP;
     if (now - lastDraw >= 33) { draw(now - startT); lastDraw = now; } /* ~30 fps is plenty */
     raf = window.requestAnimationFrame(frame);
   }

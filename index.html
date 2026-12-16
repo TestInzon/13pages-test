@@ -1174,16 +1174,35 @@ sup.vnum:empty { display: none; }
    nothing on the page moves. */
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: 10px;
   height: 54px; padding: 0 14px; margin: 0; background: transparent;
-  pointer-events: none; }
+  pointer-events: none;
+  /* v2.8.16 (pill forensic alignment): the hub's bar inherits
+     line-height 1.55 from its body; this page's body is 1.0 (the
+     reading layout's choice), which silently shrank every
+     text-sized pill in the bar — the wordmark's line box, and the
+     heights of the Sign-in and Return to Session pills beside the
+     left pill. The bar now carries the hub's 1.55 itself, so the
+     whole bar's vertical rhythm matches the hub's exactly; the
+     reading page below keeps its own 1.0. */
+  line-height: 1.55; }
 .tb-pill-left { flex: none; display: flex; align-items: center; gap: 4px;
   padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--pill-bg);
-  border: 1px solid var(--rule); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--rule); backdrop-filter: blur(6px);
   box-shadow: var(--pill-shadow); pointer-events: auto; }
 .tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.05rem;
   display: flex; align-items: center; justify-content: center;
   font-family: inherit; font-weight: 600; letter-spacing: .01em; cursor: pointer;
-  background: #fff; color: var(--ink); border: 1px solid #C9D6E4; }
+  background: #fff; color: var(--ink); border: 1px solid #C9D6E4;
+  /* v2.8.16 (pill forensic alignment): the hub's button carries the
+     global `button` rule's transition — background / border-color /
+     color / box-shadow over .15s — so its hover highlight FADES in.
+     This page has no global button rule, so the port never had the
+     transition and its highlight snapped. The hub's values, verbatim. */
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s; }
 .tb-menu:hover { background: #EFF5FB; border-color: var(--gold); }
+/* v2.8.16: the hub's global `button:active { box-shadow: none }`,
+   mirrored for the pill's button (the hub menu's other global-rule
+   behaviour the port was missing). */
+.tb-menu:active { box-shadow: none; }
 /* v2.8.15 (audit D1): dark surface = the hub's effective values.
    The hub's .tb-menu declares no surface — the global button rule
    paints it from --field-bg / --border-strong, resolving in dark to
@@ -1327,7 +1346,12 @@ body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1
   .sidebar, .sb-backdrop { transition: none; }
 }
 @media (max-width: 560px) {
-  .topbar { padding: 0 8px; gap: 6px; }
+  /* v2.8.16: font-size 16px mirrors the hub's ≤560px body font-size
+     as inherited by its bar (the hub's pages drop body to 16px at
+     this width; this page's reading body stays 17px, so the bar
+     declares the hub's inherited value itself — every bar child
+     sizes by rem, so nothing in the bar changes size). */
+  .topbar { padding: 0 8px; gap: 6px; font-size: 16px; }
   .tb-word { display: none; } /* the logo mark alone carries the brand on small screens */
   .tb-session { font-size: .8rem; padding: 5px 10px; }
 }
@@ -3447,6 +3471,10 @@ init();
   var LS_PENDING = "tpWordsPending";
   var pending = { stats: 0, trackers: 0 };
   var flying = { stats: false, trackers: false };
+  /* v2.8.16 (prerender gate): set when a flush knocks while this
+     page is being prerendered in the background — the send is held
+     (see flushWr) and released by the boot gate on activation. */
+  var wrFlushHeld = false;
   try { total = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0; } catch(e){}
   try {
     var savedOutbox = JSON.parse(localStorage.getItem(LS_PENDING) || "null");
@@ -3511,6 +3539,15 @@ init();
     } catch(e){ fail(); }
   }
   function flushWr(){
+    /* v2.8.16 (prerender gate, mirroring hub v2.5.4): while the
+       browser holds this page as a background prerender, NO counter
+       write may leave — a discarded prerender must not move the
+       reader's totals. The delta stays in the persisted outbox; the
+       flag tells the boot gate to flush on activation. (With the
+       boot itself deferred, uid is null throughout a prerender and
+       flushTarget would no-op anyway — this hold is the explicit
+       guarantee, independent of boot order.) */
+    if (typeof document !== "undefined" && document.prerendering) { wrFlushHeld = true; return; }
     flushTarget("stats");
     flushTarget("trackers");
   }
@@ -3636,16 +3673,25 @@ init();
     sbLinks[si].addEventListener("click", function(){ setDrawer(false); });
   }
 
-  /* ── Hub page preloading (v2.8.12) ──
+  /* ── Hub page preloading (v2.8.12; prerender since v2.8.16) ──
      Paul (16 Dec 2026, ~9:29 PM AEDT): moving between page files
      "feels clunky". Origin is a single page, but every way out of
      it — the drawer, the chip panel, the session pill — lands on a
      hub page, so the five hub documents (the sign-in page
-     included) are prefetched while the reader is here and the tap
-     that follows is a warm load. Speculation Rules where the
-     browser supports them — prefetch only, never prerender: the
-     hub is a different app and must boot fresh on arrival. Where
-     it doesn't, <link rel="prefetch"> tags arrive on the first
+     included) are prepared while the reader is here and the tap
+     that follows is a warm load. v2.8.12–v2.8.15 used Speculation
+     Rules PREFETCH only — the hub is a different app and, at the
+     time, would have booted its Firebase session inside the
+     prefetch's hidden copy. Since hub v2.5.4 the hub defers its
+     entire Firebase boot while `document.prerendering` (its
+     RRG.init gate), so a prerendered hub page performs no writes
+     until it is actually shown — PRERENDER is safe now, and
+     v2.8.16 upgrades the rules to it (Paul, ~10:36 PM AEDT: going
+     TO Origin was smoothed the same way; "make the continuation
+     not janky through preloading like we did the other one").
+     Origin's own boot carries the same gate from v2.8.16, so the
+     arrangement is symmetric. Where Speculation Rules aren't
+     supported, <link rel="prefetch"> tags arrive on the first
      pointer interaction with a hub link (v2.8.15, audit D22 — the
      hub's trigger; before that they arrived on idle or on any
      first interaction anywhere). Nothing is fetched at all on
@@ -3667,7 +3713,7 @@ init();
       if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
         var s = document.createElement("script");
         s.type = "speculationrules";
-        s.textContent = JSON.stringify({ prefetch: [{ urls: PREFETCH_URLS, eagerness: "moderate" }] });
+        s.textContent = JSON.stringify({ prerender: [{ urls: PREFETCH_URLS, eagerness: "moderate" }] });
         document.head.appendChild(s);
         return;
       }
@@ -4100,64 +4146,103 @@ init();
   };
   var fbReady = false;
   var tpProfileRef = null, tpProfileCb = null;
-  try {
-    if (window.firebase) {
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      fbReady = true;
-      firebase.auth().onAuthStateChanged(function(user){
-        if (user) {
-          uid = user.uid;
-          var db = firebase.database();
-          statsRef = db.ref("users/" + uid + "/stats");
-          trackersRef = db.ref("users/" + uid + "/trackers");
-          /* v2.8.9: re-flush any outbox a previous dropped session
-             left in localStorage — those reveals were never acked. */
-          if (pending.stats || pending.trackers) scheduleFlush(0);
-          /* v2.8.15: the profile read is a LIVE listener now (the
-             hub's rrgAttachUserListeners pattern) — a rename, a new
-             description or a tracker switch flipped over on the hub
-             refreshes the chip and the panel here without a reload,
-             and the identity carries the tracker switches the
-             mirrored panel edits. */
-          tpProfileRef = db.ref("users/" + uid + "/profile");
-          tpProfileCb = function(snap){
-            var p = snap.val() || {};
-            var name = p.username || p.displayName || "";
-            if (name || p.avatarId) {
-              applyIdentity({ name: name || "Player", avatarId: p.avatarId, description: p.description || "",
-                guest: false, showVerses: p.showVerses, showWords: p.showWords, showCounters: p.showCounters });
-            }
-          };
-          tpProfileRef.on("value", tpProfileCb, function(){});
-          /* Shared theme contract: on sign-in the account value wins. */
-          tpAdoptAccountTheme();
-          /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
-          dmAttach();
-          statsRef.child("wordsRevealed").once("value").then(function(snap){
-            var v = snap.val();
-            if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
+  var tpBootDone = false;
+  function tpBootFirebase(){
+    if (tpBootDone) return;
+    tpBootDone = true;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbReady = true;
+        firebase.auth().onAuthStateChanged(function(user){
+          if (user) {
+            uid = user.uid;
+            var db = firebase.database();
+            statsRef = db.ref("users/" + uid + "/stats");
+            trackersRef = db.ref("users/" + uid + "/trackers");
+            /* v2.8.9: re-flush any outbox a previous dropped session
+               left in localStorage — those reveals were never acked. */
             if (pending.stats || pending.trackers) scheduleFlush(0);
-          }).catch(function(){});
-        } else {
-          /* Signed out (or never signed in): drop the account
-             listeners and the badge machinery, clear the counter's
-             account refs, and fall back to the guest identity —
-             or, with none, to the Sign-in pill. */
-          if (tpProfileRef && tpProfileCb) { try { tpProfileRef.off("value", tpProfileCb); } catch(e){} }
-          tpProfileRef = null; tpProfileCb = null;
-          dmDetach();
-          uid = null; statsRef = null; trackersRef = null;
-          renderSync();
-          var g = guestIdentity();
-          if (g) applyIdentity(g);
-          else { chipIdentity = null; tpShowSignIn(); }
-        }
-      });
+            /* v2.8.15: the profile read is a LIVE listener now (the
+               hub's rrgAttachUserListeners pattern) — a rename, a new
+               description or a tracker switch flipped over on the hub
+               refreshes the chip and the panel here without a reload,
+               and the identity carries the tracker switches the
+               mirrored panel edits. */
+            tpProfileRef = db.ref("users/" + uid + "/profile");
+            tpProfileCb = function(snap){
+              var p = snap.val() || {};
+              var name = p.username || p.displayName || "";
+              if (name || p.avatarId) {
+                applyIdentity({ name: name || "Player", avatarId: p.avatarId, description: p.description || "",
+                  guest: false, showVerses: p.showVerses, showWords: p.showWords, showCounters: p.showCounters });
+              }
+            };
+            tpProfileRef.on("value", tpProfileCb, function(){});
+            /* Shared theme contract: on sign-in the account value wins. */
+            tpAdoptAccountTheme();
+            /* v2.8.15 (D4/D5): the Messages unread badge machinery. */
+            dmAttach();
+            statsRef.child("wordsRevealed").once("value").then(function(snap){
+              var v = snap.val();
+              if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
+              if (pending.stats || pending.trackers) scheduleFlush(0);
+            }).catch(function(){});
+          } else {
+            /* Signed out (or never signed in): drop the account
+               listeners and the badge machinery, clear the counter's
+               account refs, and fall back to the guest identity —
+               or, with none, to the Sign-in pill. */
+            if (tpProfileRef && tpProfileCb) { try { tpProfileRef.off("value", tpProfileCb); } catch(e){} }
+            tpProfileRef = null; tpProfileCb = null;
+            dmDetach();
+            uid = null; statsRef = null; trackersRef = null;
+            renderSync();
+            var g = guestIdentity();
+            if (g) applyIdentity(g);
+            else { chipIdentity = null; tpShowSignIn(); }
+          }
+        });
+      }
+    } catch(e) { /* Firebase unavailable (offline / blocked): local counting only */ }
+    if (!fbReady) {
+      var g2 = guestIdentity();
+      if (g2) applyIdentity(g2);
     }
-  } catch(e) { /* Firebase unavailable (offline / blocked): local counting only */ }
-  if (!fbReady) {
-    var g2 = guestIdentity();
-    if (g2) applyIdentity(g2);
+    /* A flush that knocked while the gate was shut goes out now
+       that the boot has run (uid/refs exist from here on). */
+    if (wrFlushHeld) { wrFlushHeld = false; scheduleFlush(0); }
+  }
+  /* ── Prerender gate (v2.8.16 — mirrors hub v2.5.4's RRG.init
+     deferral) ──
+     If the browser is PRERENDERING this page in the background
+     (the hub's speculation rules prepare Origin the same way this
+     page now prepares the hub), the entire Firebase boot below is
+     DEFERRED until the page is actually shown: no auth callback
+     fires, so nothing the callback drives can write — no outbox
+     flush (scheduleFlush is only called from inside it), no
+     profile/trackers traffic, nothing. Read-only work that is
+     purely local — the reading position and state restored from
+     localStorage by the reading engine, the pre-painted theme and
+     drawer state — already happened before this script and stays
+     instant. flushWr() carries its own hold as a second lock.
+     Activation arrives as `prerenderingchange`; a visibilitychange
+     to "visible" is the fallback trigger. A prerender the reader
+     never taps is simply discarded, having written nothing. */
+  if (typeof document !== "undefined" && document.prerendering) {
+    var tpActivateBoot = function(){
+      document.removeEventListener("prerenderingchange", tpActivateBoot);
+      tpBootFirebase();
+    };
+    document.addEventListener("prerenderingchange", tpActivateBoot);
+    document.addEventListener("visibilitychange", function tpBootVis(){
+      if (document.visibilityState === "visible") {
+        document.removeEventListener("visibilitychange", tpBootVis);
+        tpActivateBoot();
+      }
+    });
+  } else {
+    tpBootFirebase();
   }
 })();
 </script>

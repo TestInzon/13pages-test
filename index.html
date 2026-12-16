@@ -1296,6 +1296,29 @@ sup.vnum:empty { display: none; }
 .avatar-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center; vertical-align: -9px;
   border: 1px solid var(--rule); background: var(--parchment-dark); }
 .tb-chip .avatar-img { width: 30px; height: 30px; vertical-align: middle; }
+/* ── v2.8.18 (rendered-geometry convergence — Paul, 17 Dec 2026:
+   his screenshots showed Origin's popup still not matching the
+   Homepage's, and he made it a standing rule that common elements
+   are EQUAL on all pages, measured rendered) ──
+   The shell's line-height contract, completed. v2.8.16 gave the
+   TOP BAR the hub's line-height (1.55) because this page's body is
+   1.0 — but the bar is not the whole shell. The drawer and the
+   profile panel are children of <body>, NOT of .topbar, so they
+   went on inheriting the reading line-height of 1.0, and every
+   text row inside them rendered squeezed: the drawer's items
+   measured 33px tall against the hub's 43px. The arithmetic is
+   exact — an item's height is driven by its tallest line box,
+   the icon's: 1.08rem (17.28px) × the inherited line-height +
+   the item's 16px of vertical padding. At 1.0: 17.28 + 16 ≈ 33.
+   At the hub's 1.55: 26.78 + 16 ≈ 43. The profile panel's rows
+   (.pp-action, .switch-row, the theme segment, the head) were
+   squeezed by the same factor — the v2.8.15 mirror diffed the
+   panel's structure, never its rendered row heights. The hub's
+   shell inherits 1.55 from its body; here the shell roots carry
+   the value themselves, scoped to the shell only — the reading
+   content keeps its 1.0. Elements with their own declared
+   line-height (the badge's 1) keep it, exactly as on the hub. */
+.sidebar, .pp-panel, .sb-backdrop { line-height: 1.55; }
 /* ── Project nav drawer (v2.8.5 — Paul, 16 Dec 2026: "Hamburger menu
    seems to be absent in the 13 pages origin page") ──
    The hub's sidebar, ported as an OVERLAY drawer: this is a reading
@@ -1343,8 +1366,19 @@ sup.vnum:empty { display: none; }
    unevenness in Paul's screenshot). 16px is the top step of the
    shell's 4/8/12/16 scale and, with the items' 12px horizontal
    padding, puts every label 28px from the card's edge — the same
-   text inset as the profile panel's action rows (16 + 12). */
-.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: min(280px, 84vw); z-index: 60;
+   text inset as the profile panel's action rows (16 + 12).
+   v2.8.18 addendum (rendered-geometry convergence — Paul,
+   17 Dec 2026: common elements EQUAL on all pages, measured
+   rendered, as a standing rule): the width difference is
+   RETIRED. The card rendered 278px wide here against the hub's
+   234px — this rule's min(280px, 84vw) against the hub's 236px,
+   both inside their 1px borders. The "by-design" width (the
+   v2.8.12 note above, SHELL-SPEC known-difference item 1) no
+   longer stands: the width is now the hub's own 236px, with the
+   hub's ≤899px cap in the media block below — the same form,
+   not an equivalent. (The spec's item 1 is reconciled in the
+   hub repo; this build notes it here and in the CHANGELOG.) */
+.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: 236px; z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
@@ -1387,6 +1421,13 @@ body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transf
 body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sb-backdrop { transition: none; }
+}
+/* v2.8.18: the hub's small-screen cap in the hub's own form and
+   breakpoint — at ≤899px the card plus its 12px insets always
+   fit the screen. This replaces the retired 84vw cap that was
+   part of the old 280px width. */
+@media (max-width: 899px) {
+  .sidebar { width: min(236px, calc(100vw - 24px)); }
 }
 @media (max-width: 560px) {
   /* v2.8.16: font-size 16px mirrors the hub's ≤560px body font-size

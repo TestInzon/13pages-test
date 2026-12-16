@@ -1219,12 +1219,26 @@ sup.vnum:empty { display: none; }
    brand (z-order is the hub's own: bar 70 > drawer 60 > backdrop 55).
    The hamburger toggles body.sb-drawer-open; backdrop click, Esc and
    choosing a link all close it — the hub's exact drawer behaviour,
-   wired in the shell script below. */
-.sidebar { position: fixed; left: 0; top: 54px; bottom: 0; width: min(280px, 84vw); z-index: 60;
-  background: var(--panel-bg); border-right: 1px solid var(--rule); display: flex; flex-direction: column;
-  padding: 14px 10px 12px; transform: translateX(-106%);
+   wired in the shell script below.
+   v2.8.12 addendum (Paul, 16 Dec 2026, ~9:29 PM AEDT: the sidebar
+   should "follow the popup of the right pill"): the drawer is no
+   longer an edge-to-edge sheet — it is a FLOATING CARD in the same
+   pill treatment as the chip's mini-settings popup and the bar's
+   pills: inset 12px from the left and bottom edges, hanging 8px
+   below the 54px bar zone (top: 62px), border-radius 20px, surface
+   --pill-bg + blur + a full 1px border + --pill-shadow (the shared
+   values from v2.8.11, verbatim in both themes). It still overlays
+   the reading page and slides via transform — the hidden offset
+   grows to clear the card's own shadow (translateX(calc(-100% -
+   48px))), so a closed drawer leaves no shadow sliver on the edge.
+   Width stays min(280px, 84vw) — the spec's by-design difference. */
+.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: min(280px, 84vw); z-index: 60;
+  background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
+  display: flex; flex-direction: column;
+  padding: 14px 10px 12px; transform: translateX(calc(-100% - 48px));
   transition: transform .3s ease; }
-body.sb-drawer-open .sidebar { transform: none; box-shadow: 0 0 44px rgba(16,42,80,.28); }
+body.sb-drawer-open .sidebar { transform: none; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
 .sb-item { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink-mid);
   font-weight: 600; font-size: .96rem; padding: 9px 10px; border-radius: 12px; white-space: nowrap; }
@@ -3481,6 +3495,56 @@ init();
   for (var si = 0; si < sbLinks.length; si++) {
     sbLinks[si].addEventListener("click", function(){ setDrawer(false); });
   }
+
+  /* ── Hub page preloading (v2.8.12) ──
+     Paul (16 Dec 2026, ~9:29 PM AEDT): moving between page files
+     "feels clunky". Origin is a single page, but every way out of
+     it — the drawer, the chip panel, the session pill — lands on a
+     hub page, so the five hub documents (the sign-in page
+     included) are prefetched while the reader is here and the tap
+     that follows is a warm load. Speculation Rules where the
+     browser supports them — prefetch only, never prerender: the
+     hub is a different app and must boot fresh on arrival. Where
+     it doesn't, <link rel="prefetch"> tags arrive on idle or on
+     first interaction, whichever comes first. Nothing is fetched
+     at all on Save-Data or a slow (2G-class) connection, and the
+     whole block is best-effort: any failure is silent by design. */
+  (function(){
+    var PREFETCH_URLS = [
+      HUB + "index.html",
+      HUB + "home.html",
+      HUB + "game.html",
+      HUB + "settings.html",
+      HUB + "messages.html"
+    ];
+    try {
+      var conn = navigator.connection || null;
+      if (conn && conn.saveData) return;
+      var et = conn && conn.effectiveType;
+      if (et === "slow-2g" || et === "2g") return;
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+        var s = document.createElement("script");
+        s.type = "speculationrules";
+        s.textContent = JSON.stringify({ prefetch: [{ urls: PREFETCH_URLS, eagerness: "moderate" }] });
+        document.head.appendChild(s);
+        return;
+      }
+      var linked = false;
+      function addPrefetchLinks(){
+        if (linked) return; linked = true;
+        for (var i = 0; i < PREFETCH_URLS.length; i++) {
+          var l = document.createElement("link");
+          l.rel = "prefetch"; l.href = PREFETCH_URLS[i];
+          document.head.appendChild(l);
+        }
+      }
+      if ("requestIdleCallback" in window) requestIdleCallback(addPrefetchLinks, { timeout: 3000 });
+      else if (document.readyState === "complete") setTimeout(addPrefetchLinks, 1500);
+      else window.addEventListener("load", function(){ setTimeout(addPrefetchLinks, 1500); });
+      window.addEventListener("pointerdown", addPrefetchLinks, { once: true, passive: true });
+      window.addEventListener("keydown", addPrefetchLinks, { once: true });
+    } catch(e){}
+  })();
 
   /* __TP_THEME_BEGIN__ ── Shared Project theme (v2.8.8) ──
      The contract lives in the head script (window.__tpTheme): the

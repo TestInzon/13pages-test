@@ -1172,8 +1172,13 @@ sup.vnum:empty { display: none; }
    with the hub's values verbatim. The reserved zone is UNCHANGED —
    still 54px, same padding, the drawer still hangs below it — so
    nothing on the page moves. */
-.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: 10px;
-  height: 54px; padding: 0 14px; margin: 0; background: transparent;
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center;
+  /* v2.8.17 (even spacing): gap 12px and padding 0 12px — hub
+     v2.5.9's landed bar values, so the pills' outer edges align
+     with the floating panels' 12px screen insets (was gap 10px /
+     padding 0 14px here). */
+  gap: 12px;
+  height: 54px; padding: 0 12px; margin: 0; background: transparent;
   pointer-events: none;
   /* v2.8.16 (pill forensic alignment): the hub's bar inherits
      line-height 1.55 from its body; this page's body is 1.0 (the
@@ -1185,7 +1190,20 @@ sup.vnum:empty { display: none; }
      reading page below keeps its own 1.0. */
   line-height: 1.55; }
 .tb-pill-left { flex: none; display: flex; align-items: center; gap: 4px;
-  padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--pill-bg);
+  /* v2.8.17 (even spacing, sitewide — Paul, 16 Dec 2026, ~11:44 PM
+     AEDT: "Is there a way to make the padding here more appealing
+     and even?" → ~11:46 PM: "whatever you suggest, let's do it
+     sitewide for these elements"): hub v2.5.9's landed values,
+     read from its app.css / SHELL-SPEC.md (the hub build landed
+     while this one was in progress). The pill's end spaces are a
+     matched pair at 13px: the disc sits 1px border + 12px
+     padding-left from the left edge, and the wordmark sits the
+     mark's pinned 10px right padding + 2px + 1px border from the
+     right edge. (Before: 5px against 23px — the disc nearly
+     touched the edge while the wordmark floated.) The mark's own
+     box is untouched, so the v2.8.13 highlight containment is
+     unchanged; vertical padding untouched, the pill stays 50px. */
+  padding: 3px 2px 3px 12px; border-radius: 999px; background: var(--pill-bg);
   border: 1px solid var(--rule); backdrop-filter: blur(6px);
   box-shadow: var(--pill-shadow); pointer-events: auto; }
 .tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.05rem;
@@ -1231,7 +1249,9 @@ sup.vnum:empty { display: none; }
 .tb-session { border: 1.5px solid #E8590C; color: #E8590C; background: var(--pill-bg);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow); pointer-events: auto;
   text-decoration: none; font-weight: 700; font-size: .88rem; white-space: nowrap;
-  padding: 6px 14px; border-radius: 999px; animation: sessionIn .3s ease both; }
+  /* v2.8.17 (even spacing): padding 6px 14px → 8px 16px — hub
+     v2.5.9's landed value (the text pills' ends are 16px). */
+  padding: 8px 16px; border-radius: 999px; animation: sessionIn .3s ease both; }
 .tb-session:hover { background: rgba(232,89,12,.08); }
 @keyframes sessionIn { from { opacity: 0; } to { opacity: 1; } }
 /* v2.8.15 (audit D10): the span.tb-id wrapper is gone — the chip and
@@ -1239,7 +1259,9 @@ sup.vnum:empty { display: none; }
    the hub, each carrying its own margin-left:auto (.tb-chip already
    did; .tb-signin does now too). */
 .tb-signin { margin-left: auto; text-decoration: none; color: #fff; background: var(--gold);
-  font-weight: 600; font-size: .93rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap;
+  /* v2.8.17 (even spacing): padding 8px 18px → 8px 16px — hub
+     v2.5.9's landed value (the text pills' ends are 16px). */
+  font-weight: 600; font-size: .93rem; padding: 8px 16px; border-radius: 999px; white-space: nowrap;
   /* v2.8.11: a floating pill in its own right — the accent fill is
      its identity, so it takes the shared pill shadow (no surface
      fill / blur of its own) and re-enables pointer events inside
@@ -1252,7 +1274,13 @@ sup.vnum:empty { display: none; }
 [data-theme="dark"] .tb-signin:hover { background: #8FC1FF; }
 [data-theme="dark"] .tb-signin { color: #0D141B; }
 .tb-chip { margin-left: auto; display: flex; align-items: center; gap: 8px; text-decoration: none;
-  color: var(--ink); font-weight: 600; font-size: .93rem; padding: 4px 12px 4px 5px;
+  /* v2.8.17 (even spacing): padding 4px 12px 4px 5px → 4px 10px —
+     hub v2.5.9's landed value. The chip's end spaces are a matched
+     pair at 11px: the avatar sits 1px border + 10px from the left
+     edge, the name 10px + 1px border from the right (was 6px
+     against 13px). The fixed slot (min-width/min-height below) is
+     unchanged, so the chip's outer size does not move. */
+  color: var(--ink); font-weight: 600; font-size: .93rem; padding: 4px 10px;
   border: 1px solid var(--rule); border-radius: 999px; background: var(--pill-bg);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow); pointer-events: auto;
   font-family: inherit; cursor: pointer;
@@ -1308,20 +1336,35 @@ sup.vnum:empty { display: none; }
    The v2.8.12 slide offset and its shadow-sliver concern are moot:
    closed, the card is invisible and non-interactive where it sits.
    Show/hide only, as Origin's drawer has always been — there is no
-   mini state. The backdrop is unchanged (its own .3s fade). */
+   mini state. The backdrop is unchanged (its own .3s fade).
+   v2.8.17 addendum (even spacing, sitewide): the padding is now
+   16px on ALL FOUR sides — hub v2.5.9's landed value (was
+   14px 10px 12px here, every side a different number: the
+   unevenness in Paul's screenshot). 16px is the top step of the
+   shell's 4/8/12/16 scale and, with the items' 12px horizontal
+   padding, puts every label 28px from the card's edge — the same
+   text inset as the profile panel's action rows (16 + 12). */
 .sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: min(280px, 84vw); z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
-  padding: 14px 10px 12px;
+  padding: 16px;
   opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top left;
   pointer-events: none; visibility: hidden;
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
 body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transform: none; pointer-events: auto; visibility: visible;
   transition: opacity .22s ease, transform .22s ease, visibility 0s; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
-.sb-item { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink-mid);
-  font-weight: 600; font-size: .96rem; padding: 9px 10px; border-radius: 12px; white-space: nowrap; }
+/* v2.8.17 (even spacing): padding 9px 10px → 8px 12px and icon gap
+   11px → 12px — hub v2.5.9's landed values. With the panel's 16px
+   padding, a label sits 28px from the card's edge (the same text
+   inset as the profile panel's action rows), and the badge's
+   right inset inside an item (12px) matches the icon's left inset
+   (12px). Active and plain items share this one rule —
+   .sb-item.active below declares only background/color — so their
+   text insets are identical by construction. */
+.sb-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink-mid);
+  font-weight: 600; font-size: .96rem; padding: 8px 12px; border-radius: 12px; white-space: nowrap; }
 /* v2.8.15 (audit D6): hover takes the hub's literal values — the
    --parchment-dark token resolves to #EAF1F8 in light, but the hub's
    --inset-2 is #EFF5FB there (dark agreed at #131D27). */
@@ -1351,9 +1394,12 @@ body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1
      this width; this page's reading body stays 17px, so the bar
      declares the hub's inherited value itself — every bar child
      sizes by rem, so nothing in the bar changes size). */
-  .topbar { padding: 0 8px; gap: 6px; font-size: 16px; }
+  /* v2.8.17 (even spacing): the bar takes hub v2.5.9's landed
+     ≤560px values — padding 0 12px (was 0 8px), gap 8px (was 6px)
+     — and the session pill its 4px 12px (was 5px 10px). */
+  .topbar { padding: 0 12px; gap: 8px; font-size: 16px; }
   .tb-word { display: none; } /* the logo mark alone carries the brand on small screens */
-  .tb-session { font-size: .8rem; padding: 5px 10px; }
+  .tb-session { font-size: .8rem; padding: 4px 12px; }
 }
 /* ── Mini settings panel (v2.8.8 — Paul, 16 Dec 2026: dark mode
    becomes part of "the settings and mini settings") ──
@@ -1375,21 +1421,38 @@ body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1
 .pp-panel.pp-open { opacity: 1; transform: none; pointer-events: auto; visibility: visible;
   transition: opacity .22s ease, transform .22s ease, visibility 0s; }
 @media (prefers-reduced-motion: reduce) { .pp-panel { transition: none; } }
-.pp-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+/* v2.8.17 (even spacing, sitewide): the panel's own padding was
+   already 16px on all four sides (the hub's scale — unchanged, and
+   asserted in check-v2817). What was uneven was the RHYTHM inside:
+   head gap 11px → 12px and head margin-bottom 10px → 12px,
+   matching the section margin-top it collapses against, so the
+   head's bottom gap is 12px like every section gap. (Derived
+   independently here, then confirmed identical to hub v2.5.9's
+   landed values when it landed mid-build.) */
+.pp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .pp-head .avatar-img { width: 46px; height: 46px; }
 .pp-head-main { flex: 1; min-width: 0; }
 .pp-head-main b { font-size: 1.05rem; }
 .desc-line { display: block; font-size: .86rem; color: var(--ink-light); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pp-section { border-top: 1px solid #E7EEF5; padding-top: 10px; margin-top: 12px; }
+/* v2.8.17 (even spacing): padding-top 10px → 12px, pairing with
+   the margin-top 12px — the divider rhythm is now 12px above the
+   rule and 12px below it (hub v2.5.9's landed values). */
+.pp-section { border-top: 1px solid #E7EEF5; padding-top: 12px; margin-top: 12px; }
 /* v2.8.15 (audit D14): dark divider = the hub's --hairline literal
    #22303F (was this page's --rule, #263646). */
 [data-theme="dark"] .pp-section { border-top-color: #22303F; }
+/* v2.8.17 (even spacing): margin-bottom 7px → 8px (hub v2.5.9's
+   landed value). */
 .pp-section-title { font-size: .76rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .07em; color: var(--ink-light); margin-bottom: 7px; }
-.pp-action { display: block; width: 100%; text-align: left; margin-top: 6px;
+  letter-spacing: .07em; color: var(--ink-light); margin-bottom: 8px; }
+/* v2.8.17 (even spacing): margin-top 6px → 8px (collapses against
+   the section title's 8px, so title→action and action→action gaps
+   are a uniform 8px) and padding 9px 12px → 8px 12px — hub
+   v2.5.9's landed values. */
+.pp-action { display: block; width: 100%; text-align: left; margin-top: 8px;
   background: #EFF5FB; border: 1px solid var(--rule); border-radius: 12px;
-  padding: 9px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
+  padding: 8px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
   text-decoration: none; cursor: pointer; font-family: inherit; box-sizing: border-box; }
 .pp-action:hover { border-color: var(--gold); background: var(--parchment-dark); color: var(--ink); }
 [data-theme="dark"] .pp-action { background: var(--parchment-dark); }
@@ -1411,15 +1474,25 @@ body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1
 .theme-seg { display: inline-flex; gap: 4px; background: #EAF1F8; border: 1px solid var(--rule);
   border-radius: 999px; padding: 4px; }
 [data-theme="dark"] .theme-seg { background: #1B2A3A; }
+/* v2.8.17 (even spacing): button padding 6px 16px → 8px 16px and
+   the in-panel buttons 6px 0 → 8px 0 — hub v2.5.9's landed values
+   (the container's 4px padding / 4px gap were already even and
+   are unchanged). */
 .theme-seg-btn { border: 1px solid transparent; background: transparent; color: var(--ink-mid);
-  padding: 6px 16px; font-size: .92rem; font-family: inherit; font-weight: 600;
+  padding: 8px 16px; font-size: .92rem; font-family: inherit; font-weight: 600;
   letter-spacing: .01em; cursor: pointer; border-radius: 999px; }
 .theme-seg-btn.on { background: var(--gold); border-color: var(--gold); color: #fff; }
 [data-theme="dark"] .theme-seg-btn.on { color: #0D141B; }
 .pp-theme .theme-seg { display: flex; }
-.pp-theme .theme-seg-btn { flex: 1; padding: 6px 0; }
+.pp-theme .theme-seg-btn { flex: 1; padding: 8px 0; }
 /* The mirrored panel's tracker switches + guest note (hub app.css
    .switch-row / .pp-switch / .note, values verbatim). */
+/* v2.8.17: ASSESSED against hub v2.5.9's landed spacing system
+   and deliberately left at the hub's own 9px — the switch row is
+   not one of the spec's spacing rows (its 9px is the hub's
+   standing value in app.css), and this mirror stays verbatim.
+   (An earlier draft of this build tried 12px; reverted when the
+   hub's values landed.) */
 .switch-row { display: flex; align-items: center; gap: 9px; font-size: .97rem; cursor: pointer; }
 .switch-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--gold); cursor: pointer; }
 .pp-switch { display: flex; padding: 4px 0; font-size: .95rem; }

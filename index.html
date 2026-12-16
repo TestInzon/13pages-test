@@ -8,6 +8,62 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>
+/* ── Shared Project theme (v2.8.8 — Paul, 16 Dec 2026: dark mode
+   becomes part of "the settings and mini settings" Project-wide, and
+   is taken away from this page's toolbar) ──
+   THE SHARED THEME CONTRACT (every Project page, both repos):
+   localStorage key "tp_theme" holds "light" | "dark" | "auto"
+   (unset = "auto": follow the device). Same origin as the hub
+   (testinzon.github.io), so the preference is shared with it.
+   Signed in, the account value at Firebase users/<uid>/prefs/theme
+   wins: it is adopted on sign-in (and written back to localStorage);
+   every change writes both stores. The resolved theme is applied as
+   data-theme on <html> HERE, before first paint, from the local
+   cache — no flash, no snap. This page's old toolbar toggle is gone;
+   the theme is chosen in Settings or in the profile chip's
+   mini-settings panel, nowhere else. */
+(function(){
+  "use strict";
+  var KEY = "tp_theme";
+  function pref(){
+    try {
+      var v = localStorage.getItem(KEY);
+      if (v === "light" || v === "dark" || v === "auto") return v;
+    } catch(e){}
+    return "auto";
+  }
+  function resolvedFor(p){
+    if (p === "dark") return "dark";
+    if (p === "light") return "light";
+    try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+    catch(e){ return "light"; }
+  }
+  function apply(){
+    var p = pref(), r = resolvedFor(p);
+    document.documentElement.setAttribute("data-theme", r);
+    return { pref: p, resolved: r };
+  }
+  apply();
+  window.__tpTheme = {
+    key: KEY,
+    pref: pref,
+    resolved: function(){ return resolvedFor(pref()); },
+    apply: apply
+  };
+  /* While the preference is "auto", follow the device live. */
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onDeviceChange = function(){
+      if (pref() !== "auto") return;
+      var st = apply();
+      try { window.dispatchEvent(new CustomEvent("tp-theme-change", { detail: st })); } catch(e){}
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onDeviceChange);
+    else if (mq.addListener) mq.addListener(onDeviceChange);
+  } catch(e){}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -192,18 +248,6 @@ select {
     color: #fff;
     border-color: var(--gold);
   }
-}
-
-.theme-toggle {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  padding: 0;
-  line-height: 1;
 }
 
 /* ── CHAPTER NAV (dropdown) ── */
@@ -680,7 +724,6 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 /* Geometrically-centred inline icons for single-glyph buttons */
 .gi { display: block; fill: currentColor; }
 .zoom-btn .gi { width: 15px; height: 15px; }
-.theme-toggle .gi { width: 16px; height: 16px; }
 
 @media (hover: hover) {
   .float-randomise:hover { background: var(--gold); color: #fff; }
@@ -1036,26 +1079,46 @@ sup.vnum:empty { display: none; }
    position, the
    Return to Session pill slot (always in the bar, so the pill fading
    in moves nothing), and on the right the account chip / Sign in
-   pill. The #projSession / #projId logic further down is unchanged —
-   only the classes it renders with are now the hub's (.tb-session /
-   .tb-chip). Token mapping: the hub's --border / --accent / --inset-2
-   are this page's --rule / --gold / --parchment-dark (the same hexes
-   in light mode; the dark flips are this page's own, which the hub
-   doesn't need). z-index 70, the hub's value: everything on this
+   pill. (v2.8.4 rendered the #projSession / #projId logic with the
+   hub's classes and mapped the hub's tokens onto this page's —
+   --border / --accent / --inset-2 → --rule / --gold /
+   --parchment-dark; the v2.8.8 addendum below supersedes that
+   mapping, which turned out to be wrong for --inset-2.) z-index 70,
+   the hub's value: everything on this
    page that must overlay the bar (tooltips, toasts, the shortcuts
    dialog) already sits at 250+, and the bottom bars never meet it.
    The two bars this replaces — the in-flow .proj-bar strip and the
-   sticky .top-bar banner — are gone, markup and CSS alike. */
+   sticky .top-bar banner — are gone, markup and CSS alike.
+   v2.8.8 addendum (Paul, 16 Dec 2026: the bar must be COMPLETELY
+   consistent with the rest of the Project): the bar's rules below now
+   carry the hub's values VERBATIM — no token remapping. Where an
+   Origin token computes identically to the hub's in both themes it
+   is kept (--rule = the hub's --border, --gold = --accent,
+   --gold-dim = --accent-hover, --panel-bg = the hub's #fff surface);
+   everywhere else the hub's literal value is written (#EFF5FB hover
+   inset, #C9D6E4 menu border, #fff menu/chip surfaces). The chip is
+   the hub's fixed slot at EVERY width (the ≤1024px shrink/name-hide
+   this page used to apply is gone — only the ≤560px wordmark rule
+   remains, exactly as on the hub) and it is now a BUTTON opening the
+   mini-settings panel, like the hub's. The one dark value the spec
+   fixes — the bar's dark background rgba(19,29,39,.96) — is below;
+   the remaining dark flips use this page's own dark tokens, as the
+   drawer already did. */
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: 10px;
   height: 54px; padding: 0 14px; margin: 0; background: rgba(255,255,255,.96);
   border-bottom: 1px solid var(--rule); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 [data-theme="dark"] .topbar { background: rgba(19,29,39,.96); }
-.tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border: none; background: transparent; border-radius: 50%; font-size: 1.05rem;
-  display: flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; cursor: pointer; font-family: inherit; }
-.tb-menu:hover { background: var(--parchment-dark); }
+.tb-menu { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+  font-family: inherit; font-weight: 600; letter-spacing: .01em; cursor: pointer;
+  background: #fff; color: var(--ink); border: 1px solid #C9D6E4; }
+.tb-menu:hover { background: #EFF5FB; border-color: var(--gold); }
+[data-theme="dark"] .tb-menu { background: var(--panel-bg); border-color: var(--rule); }
+[data-theme="dark"] .tb-menu:hover { background: var(--parchment-dark); border-color: var(--gold); }
 .tb-mark { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
   font-size: 1.02rem; padding: 4px 10px 4px 4px; border-radius: 999px; }
-.tb-mark:hover { background: var(--parchment-dark); }
+.tb-mark:hover { background: #EFF5FB; }
+[data-theme="dark"] .tb-mark:hover { background: var(--parchment-dark); }
 .tb-logo { height: 36px; width: auto; display: block; }
 .tb-word b { color: var(--gold); }
 .tb-session-slot { display: flex; align-items: center; min-height: 34px; }
@@ -1069,13 +1132,22 @@ sup.vnum:empty { display: none; }
   font-weight: 600; font-size: .93rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
 .tb-signin:hover { background: var(--gold-dim); }
 [data-theme="dark"] .tb-signin { color: #0D141B; }
-.tb-chip { display: flex; align-items: center; gap: 8px; text-decoration: none;
+.tb-chip { margin-left: auto; display: flex; align-items: center; gap: 8px; text-decoration: none;
   color: var(--ink); font-weight: 600; font-size: .93rem; padding: 4px 12px 4px 5px;
   border: 1px solid var(--rule); border-radius: 999px; background: var(--panel-bg);
+  font-family: inherit; cursor: pointer;
+  /* The hub's fixed slot (its v2.0.4, no-snapping rule): the chip is
+     rendered at its final size immediately and its contents crossfade
+     in — at every width, exactly as on the hub. */
   min-width: 132px; min-height: 40px; box-sizing: border-box; }
 .tb-chip span { transition: opacity .3s ease; }
-.tb-chip:hover { border-color: var(--gold); background: var(--parchment-dark); }
-.tb-chip img { width: 30px; height: 30px; border-radius: 50%; vertical-align: middle; }
+.tb-chip:hover { border-color: var(--gold); background: #EFF5FB; }
+[data-theme="dark"] .tb-chip:hover { background: var(--parchment-dark); }
+/* The hub's avatar standard (app.css), verbatim values: a face can
+   never drift within its frame. */
+.avatar-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center; vertical-align: -9px;
+  border: 1px solid var(--rule); background: var(--parchment-dark); }
+.tb-chip .avatar-img { width: 30px; height: 30px; vertical-align: middle; }
 /* ── Project nav drawer (v2.8.5 — Paul, 16 Dec 2026: "Hamburger menu
    seems to be absent in the 13 pages origin page") ──
    The hub's sidebar, ported as an OVERLAY drawer: this is a reading
@@ -1114,10 +1186,53 @@ body.sb-drawer-open .sb-backdrop { opacity: 1; pointer-events: auto; }
   .tb-word { display: none; } /* the logo mark alone carries the brand on small screens */
   .tb-session { font-size: .8rem; padding: 5px 10px; }
 }
-@media (max-width: 1024px) {
-  .tb-chip { min-width: 0; }
-  .tb-chip span { display: none; } /* avatar only, as the old chip behaved on tablet/mobile */
-}
+/* ── Mini settings panel (v2.8.8 — Paul, 16 Dec 2026: dark mode
+   becomes part of "the settings and mini settings") ──
+   The hub's profile panel (app.css .pp-*), ported with its values:
+   the chip at top right expands into this overlay panel — profile
+   summary, the shared Theme control, and links to the hub's full
+   Settings and Home. Overlay positioning: the page layout never
+   moves; it opens with the hub's quick fade + slight rise (~220ms).
+   Values verbatim where shared (--rule = hub --border, --gold =
+   --accent, --panel-bg = the hub's #fff surface, #E7EEF5 section
+   rule, #EFF5FB action inset); the dark flips are this page's own
+   tokens, as with the bar and drawer above. */
+.pp-panel { position: fixed; top: 62px; right: 12px; z-index: 80; width: min(332px, calc(100vw - 24px));
+  background: var(--panel-bg); border: 1px solid var(--rule); border-radius: 18px;
+  box-shadow: 0 22px 48px rgba(16,42,80,.20); padding: 16px;
+  opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top right;
+  pointer-events: none; visibility: hidden;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
+.pp-panel.pp-open { opacity: 1; transform: none; pointer-events: auto; visibility: visible;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .pp-panel { transition: none; } }
+.pp-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+.pp-head .avatar-img { width: 46px; height: 46px; }
+.pp-head-main { flex: 1; min-width: 0; }
+.pp-head-main b { font-size: 1.05rem; }
+.desc-line { display: block; font-size: .86rem; color: var(--ink-light); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pp-section { border-top: 1px solid #E7EEF5; padding-top: 10px; margin-top: 12px; }
+[data-theme="dark"] .pp-section { border-top-color: var(--rule); }
+.pp-section-title { font-size: .76rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--ink-light); margin-bottom: 7px; }
+.pp-action { display: block; width: 100%; text-align: left; margin-top: 6px;
+  background: #EFF5FB; border: 1px solid var(--rule); border-radius: 12px;
+  padding: 9px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
+  text-decoration: none; cursor: pointer; font-family: inherit; box-sizing: border-box; }
+.pp-action:hover { border-color: var(--gold); background: var(--parchment-dark); color: var(--ink); }
+[data-theme="dark"] .pp-action { background: var(--parchment-dark); }
+[data-theme="dark"] .pp-action:hover { background: var(--revealed-bg); }
+/* The shared Theme segmented control — the ONLY place on this page
+   where the theme is chosen now (the toolbar toggle is gone). */
+.pp-theme-seg { display: flex; gap: 4px; background: #EFF5FB; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; }
+.pp-theme-seg button { flex: 1; border: none; background: transparent; border-radius: 999px; padding: 6px 0;
+  font-family: inherit; font-size: .88rem; font-weight: 600; color: var(--ink-mid); cursor: pointer; }
+.pp-theme-seg button[aria-pressed="true"] { background: var(--gold); color: #fff; }
+[data-theme="dark"] .pp-theme-seg { background: var(--parchment-dark); }
+[data-theme="dark"] .pp-theme-seg button[aria-pressed="true"] { color: #0D141B; }
+.pp-theme-note { font-size: .8rem; color: var(--ink-light); margin-top: 7px; }
+
 .home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
 .home-link { color: var(--ink-light); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
@@ -1228,10 +1343,6 @@ button:focus-visible, a:focus-visible, select:focus-visible {
       <button class="ctrl-btn zoom-btn" id="zoomOut" aria-label="Decrease text size"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/></svg></button>
       <button class="ctrl-btn zoom-btn" id="zoomIn" aria-label="Increase text size"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="11" y="5" width="2" height="14" rx="1"/></svg></button>
     </span>
-    <span class="tip-host">
-      <button class="ctrl-btn theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode"></button>
-      <span class="tooltip-cloud" id="themeTooltip"><button class="tooltip-close" aria-label="Close tooltip">&#10005;</button><span id="themeTooltipText">Toggle light/dark mode</span></span>
-    </span>
     <span class="ctrl-pair">
       <span class="tip-host">
         <button class="ctrl-btn" id="sealedToggle">❤️Sealed</button>
@@ -1338,7 +1449,10 @@ function isKw(w){const c=w.toLowerCase().replace(/[^a-z0-9'-]/g,'');if(KW.has(c)
 // ── State ──
 let currentTranslation='niv2011';
 let globalPct=30;
-let darkMode=false;
+/* v2.8.8: darkMode is no longer this page's own flag — it mirrors the
+   shared Project theme (tp_theme), resolved onto <html data-theme>
+   before first paint by the head script. */
+let darkMode=document.documentElement.getAttribute('data-theme')==='dark';
 let currentChapterIdx=0;
 let allStates={niv2011:{},niv1984:{},korean:{},ce2011:{},ce1984:{},cekr:{}};
 let lastPct={niv2011:null,niv1984:null,korean:null,ce2011:null,ce1984:null,cekr:null};
@@ -2138,19 +2252,6 @@ function updateFloatRandomise(){
   fab.classList.toggle('show',!inView);
 }
 
-// Crescent and sun drawn on a symmetric viewBox so the ink is centred by
-// geometry rather than by font metrics, and looks identical on every platform.
-const ICON_MOON='<svg class="gi" viewBox="0 0 24 24" aria-hidden="true">'
-  +'<path d="M20.1 15.2A8.6 8.6 0 0 1 8.8 3.9a8.6 8.6 0 1 0 11.3 11.3Z"/></svg>';
-const ICON_SUN='<svg class="gi" viewBox="0 0 24 24" aria-hidden="true">'
-  +'<circle cx="12" cy="12" r="4.4"/>'
-  +'<g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'
-  +'<line x1="12" y1="2.4" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.6"/>'
-  +'<line x1="2.4" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.6" y2="12"/>'
-  +'<line x1="5.2" y1="5.2" x2="7" y2="7"/><line x1="17" y1="17" x2="18.8" y2="18.8"/>'
-  +'<line x1="5.2" y1="18.8" x2="7" y2="17"/><line x1="17" y1="7" x2="18.8" y2="5.2"/>'
-  +'</g></svg>';
-
 // ── Text zoom ──
 function applyZoom(){
   const v=Math.round(readScale*100)/100;
@@ -2469,14 +2570,9 @@ function init(){
   const wcBtn=document.getElementById('wordCountToggle');
   const wcTip=document.getElementById('wcTooltip');
   setupTooltip(wcBtn.parentElement,wcBtn,wcTip);
-  const themeBtn=document.getElementById('themeToggle');
-  const themeTip=document.getElementById('themeTooltip');
-  setupTooltip(themeBtn.parentElement,themeBtn,themeTip);
   const sealedBtn=document.getElementById('sealedToggle');
   const sealedTip=document.getElementById('sealedTooltip');
   setupTooltip(sealedBtn.parentElement,sealedBtn,sealedTip);
-
-  document.getElementById('themeToggle').onclick=()=>{darkMode=!darkMode;applyTheme();debounceSave(true);};
 
   document.getElementById('wordCountToggle').onclick=()=>{
     if(globalPct==='exam')return;   // locked during an exam
@@ -2839,9 +2935,19 @@ function buildNav(){
 }
 
 function applyTheme(){
+  /* v2.8.8: data-theme is owned by the shared Project theme contract
+     (the head script resolves tp_theme before first paint). This
+     only re-affirms it from the mirrored flag; the toolbar toggle
+     that used to drive it is gone — the theme is chosen in Settings
+     or the chip's mini-settings panel. */
   document.documentElement.setAttribute('data-theme',darkMode?'dark':'light');
-  document.getElementById('themeToggle').innerHTML=darkMode?ICON_SUN:ICON_MOON;
 }
+/* Follow shared-theme changes live (mini-settings panel, the hub's
+   Settings, or the device flipping while the preference is Auto). */
+window.addEventListener('tp-theme-change',function(){
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  if(d!==darkMode){ darkMode=d; applyTheme(); }
+});
 
 function applyWordCount(){
   const on=wordCountOn&&globalPct!=='exam';
@@ -3046,13 +3152,14 @@ function saveState(showIndicator){
 }
 
 function loadState(){
+  let legacyDk; /* v2.8.8: the old per-page dark flag, kept only to seed the shared theme once (below) */
   try{
     const raw=localStorage.getItem('thirteenPages')||localStorage.getItem('heavenlyExamBuddy');if(!raw)return;
     const d=JSON.parse(raw);
     if(d.v===4||d.v===3){
       if(d.t)currentTranslation=d.t;
       if(d.p!==undefined&&d.p!==null)globalPct=(d.p==='exam')?'exam':d.p;
-      if(d.dk!==undefined)darkMode=d.dk;
+      if(d.dk!==undefined)legacyDk=d.dk;
       if(d.ci!==undefined)currentChapterIdx=d.ci;
       if(d.lp){lastPct.niv2011=d.lp.niv2011??null;lastPct.niv1984=d.lp.niv1984??null;lastPct.korean=d.lp.korean??null;}
       if(d.wc!==undefined)wordCountOn=d.wc;
@@ -3065,14 +3172,27 @@ function loadState(){
     }else if(d.v===2){
       if(d.translation)currentTranslation=d.translation;
       if(d.pct)globalPct=d.pct;
-      if(d.dark!==undefined)darkMode=d.dark;
+      if(d.dark!==undefined)legacyDk=d.dark;
       if(d.lastPct){lastPct.niv2011=d.lastPct.niv2011??null;lastPct.niv1984=d.lastPct.niv1984??null;}
       if(d.states)for(const tk in d.states){if(!allStates[tk])allStates[tk]={};for(const ci in d.states[tk]){allStates[tk][parseInt(ci)]={hiddenSet:new Set(d.states[tk][ci].h),revealedSet:new Set(d.states[tk][ci].r)};}}
     }else{
       if(d.globalPct)globalPct=d.globalPct;
-      if(d.darkMode!==undefined)darkMode=d.darkMode;
+      if(d.darkMode!==undefined)legacyDk=d.darkMode;
       if(d.chapters)for(const ci in d.chapters){allStates.niv2011[parseInt(ci)]={hiddenSet:new Set(d.chapters[ci].hidden),revealedSet:new Set(d.chapters[ci].revealed)};}
     }
+    /* v2.8.8 migration: if this page's old dark flag exists and the
+       shared Project preference (tp_theme) has never been set, seed
+       the preference from it once — a reader's existing choice
+       carries over instead of resetting to Auto. After that the
+       contract is the only source of truth: darkMode mirrors the
+       resolved data-theme, never the saved blob. */
+    try{
+      if(legacyDk!==undefined&&!localStorage.getItem('tp_theme')){
+        localStorage.setItem('tp_theme',legacyDk?'dark':'light');
+      }
+      if(window.__tpTheme)window.__tpTheme.apply();
+      darkMode=document.documentElement.getAttribute('data-theme')==='dark';
+    }catch(e){}
   }catch(e){console.warn('Load failed:',e);}
 }
 
@@ -3211,19 +3331,203 @@ init();
     sbLinks[si].addEventListener("click", function(){ setDrawer(false); });
   }
 
-  /* ── Identity chip (project bar) ── */
-  var idSlot = document.getElementById("projId");
-  function setChip(name, avatarId){
-    if (!idSlot || !name) return;
-    var a = document.createElement("a");
-    a.className = "tb-chip"; a.href = HUB_SETTINGS; a.title = "Your profile & settings on the project hub";
+  /* __TP_THEME_BEGIN__ ── Shared Project theme (v2.8.8) ──
+     The contract lives in the head script (window.__tpTheme): the
+     preference is localStorage "tp_theme" ("light" | "dark" |
+     "auto"), applied as data-theme on <html> before first paint.
+     Here: changing it (the mini-settings panel is the only control
+     on this page now) writes BOTH stores — localStorage and, when
+     signed in, Firebase users/<uid>/prefs/theme — and adopting it
+     on sign-in, where the account value wins. */
+  function tpPref(){ return window.__tpTheme ? window.__tpTheme.pref() : "auto"; }
+  function tpResolved(){ return window.__tpTheme ? window.__tpTheme.resolved() : (document.documentElement.getAttribute("data-theme") || "light"); }
+  function tpApplyShared(){
+    var st = window.__tpTheme ? window.__tpTheme.apply() : null;
+    try { window.dispatchEvent(new CustomEvent("tp-theme-change", { detail: st || { pref: tpPref(), resolved: tpResolved() } })); } catch(e){}
+    tpSyncSeg();
+    return st;
+  }
+  function tpSetTheme(p){
+    if (p !== "light" && p !== "dark" && p !== "auto") return;
+    try { localStorage.setItem("tp_theme", p); } catch(e){}
+    tpApplyShared();
+    if (uid && window.firebase) {
+      try { firebase.database().ref("users/" + uid + "/prefs/theme").set(p); } catch(e){}
+    }
+  }
+  function tpAdoptAccountTheme(){
+    if (!uid || !window.firebase) return;
+    try {
+      firebase.database().ref("users/" + uid + "/prefs/theme").once("value").then(function(snap){
+        var v = snap.val();
+        if (v === "light" || v === "dark" || v === "auto") {
+          try { localStorage.setItem("tp_theme", v); } catch(e){}
+          tpApplyShared();
+        }
+      }).catch(function(){});
+    } catch(e){}
+  }
+  function tpSyncSeg(){
+    var panel = document.getElementById("profilePanelPop");
+    if (!panel) return;
+    var p = tpPref();
+    var btns = panel.querySelectorAll("[data-theme-pref]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-theme-pref") === p ? "true" : "false");
+    }
+    var note = document.getElementById("ppThemeNote");
+    if (note) {
+      if (p === "auto") {
+        note.textContent = "Auto — currently " + tpResolved() + ", following your device.";
+        note.style.display = "";
+      } else {
+        note.textContent = "";
+        note.style.display = "none";
+      }
+    }
+  }
+  /* __TP_THEME_END__ */
+
+  /* __TP_PANEL_BEGIN__ ── Mini settings panel (v2.8.8) ──
+     The hub's profile panel, ported: the chip expands into this
+     overlay anchored under it — profile summary, the Theme
+     segmented control, and links to the hub's full Settings and
+     Home. Outside click and Esc close it; the page never moves. */
+  var panelOpen = false;
+  var panelWired = false;
+  function tpEnsurePanel(){
+    var panel = document.getElementById("profilePanelPop");
+    if (panel) return panel;
+    panel = document.createElement("div");
+    panel.id = "profilePanelPop";
+    panel.className = "pp-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Profile and mini settings");
+    document.body.appendChild(panel);
+    if (!panelWired) {
+      panelWired = true;
+      panel.addEventListener("click", function(ev){
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var seg = t.closest("[data-theme-pref]");
+        if (seg) { tpSetTheme(seg.getAttribute("data-theme-pref")); return; }
+      });
+      document.addEventListener("pointerdown", function(ev){
+        if (!panelOpen) return;
+        var panelEl = document.getElementById("profilePanelPop");
+        var chip = document.getElementById("profileChipBtn");
+        if (panelEl && panelEl.contains(ev.target)) return;
+        if (chip && chip.contains(ev.target)) return;
+        tpClosePanel();
+      });
+      document.addEventListener("keydown", function(ev){
+        if (ev.key === "Escape" && panelOpen) tpClosePanel();
+      });
+    }
+    return panel;
+  }
+  function tpRenderPanel(){
+    var panel = tpEnsurePanel();
+    if (!chipIdentity) { panel.innerHTML = ""; return; }
+    panel.innerHTML = "";
+    var head = document.createElement("div"); head.className = "pp-head";
     var img = document.createElement("img");
-    img.src = HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "lion") + ".png";
+    img.className = "avatar-img"; img.src = chipAvatarSrc(chipIdentity.avatarId); img.alt = "";
+    var main = document.createElement("div"); main.className = "pp-head-main";
+    var b = document.createElement("b"); b.textContent = chipIdentity.name;
+    var desc = document.createElement("span"); desc.className = "desc-line";
+    desc.textContent = chipIdentity.description || "No description yet";
+    main.appendChild(b); main.appendChild(desc);
+    head.appendChild(img); head.appendChild(main);
+    panel.appendChild(head);
+
+    var themeSec = document.createElement("div"); themeSec.className = "pp-section";
+    var themeTitle = document.createElement("div"); themeTitle.className = "pp-section-title";
+    themeTitle.textContent = "🎨 Theme";
+    var seg = document.createElement("div");
+    seg.className = "pp-theme-seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Theme");
+    [["light", "☀️ Light"], ["dark", "🌙 Dark"], ["auto", "Auto"]].forEach(function(pair){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-theme-pref", pair[0]);
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = pair[1];
+      seg.appendChild(btn);
+    });
+    var note = document.createElement("p");
+    note.className = "pp-theme-note"; note.id = "ppThemeNote";
+    themeSec.appendChild(themeTitle); themeSec.appendChild(seg); themeSec.appendChild(note);
+    panel.appendChild(themeSec);
+
+    var acctSec = document.createElement("div"); acctSec.className = "pp-section";
+    var acctTitle = document.createElement("div"); acctTitle.className = "pp-section-title";
+    acctTitle.textContent = "👤 Account";
+    acctSec.appendChild(acctTitle);
+    var settingsLink = document.createElement("a");
+    settingsLink.className = "pp-action"; settingsLink.href = HUB_SETTINGS;
+    settingsLink.textContent = "⚙️ All settings";
+    acctSec.appendChild(settingsLink);
+    var homeLink = document.createElement("a");
+    homeLink.className = "pp-action"; homeLink.href = HUB + "home.html";
+    homeLink.textContent = "🏠 Project home";
+    acctSec.appendChild(homeLink);
+    panel.appendChild(acctSec);
+
+    tpSyncSeg();
+  }
+  function tpOpenPanel(){
+    var panel = tpEnsurePanel();
+    tpRenderPanel();
+    panelOpen = true;
+    /* Force a reflow so the opening transition always runs from the
+       closed state (fade + slight rise — never a snap). */
+    panel.classList.remove("pp-open");
+    void panel.offsetWidth;
+    panel.classList.add("pp-open");
+    var chip = document.getElementById("profileChipBtn");
+    if (chip) chip.setAttribute("aria-expanded", "true");
+  }
+  function tpClosePanel(){
+    var panel = document.getElementById("profilePanelPop");
+    panelOpen = false;
+    if (panel) panel.classList.remove("pp-open");
+    var chip = document.getElementById("profileChipBtn");
+    if (chip) chip.setAttribute("aria-expanded", "false");
+  }
+  function tpTogglePanel(){
+    if (panelOpen) tpClosePanel();
+    else tpOpenPanel();
+  }
+  /* __TP_PANEL_END__ */
+
+  /* ── Identity chip (project bar) ──
+     v2.8.8: the chip is the hub's BUTTON (fixed slot, aria-haspopup)
+     opening the mini-settings panel above — no longer a link out to
+     the hub's Settings page. */
+  var idSlot = document.getElementById("projId");
+  var chipIdentity = null; /* { name, avatarId, description } — feeds the panel summary */
+  function chipAvatarSrc(avatarId){
+    return HUB + "avatars/" + (AVATAR_IDS.indexOf(avatarId) >= 0 ? avatarId : "lion") + ".png";
+  }
+  function setChip(name, avatarId, description){
+    if (!idSlot || !name) return;
+    chipIdentity = { name: name, avatarId: avatarId, description: description || "" };
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tb-chip"; btn.id = "profileChipBtn";
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
+    btn.title = "Your profile & mini settings";
+    var img = document.createElement("img");
+    img.className = "avatar-img";
+    img.src = chipAvatarSrc(avatarId);
     img.alt = "";
     var span = document.createElement("span");
     span.textContent = name;
-    a.appendChild(img); a.appendChild(span);
-    idSlot.innerHTML = ""; idSlot.appendChild(a);
+    btn.appendChild(img); btn.appendChild(span);
+    btn.addEventListener("click", function(){ tpTogglePanel(); });
+    idSlot.innerHTML = ""; idSlot.appendChild(btn);
+    if (panelOpen) tpRenderPanel();
   }
   function guestIdentity(){
     try {
@@ -3258,8 +3562,10 @@ init();
           db.ref("users/" + uid + "/profile").once("value").then(function(snap){
             var p = snap.val() || {};
             var name = p.username || p.displayName || "";
-            if (name) setChip(name, p.avatarId);
+            if (name) setChip(name, p.avatarId, p.description);
           }).catch(function(){});
+          /* Shared theme contract: on sign-in the account value wins. */
+          tpAdoptAccountTheme();
           statsRef.child("wordsRevealed").once("value").then(function(snap){
             var v = snap.val();
             if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
@@ -3267,14 +3573,14 @@ init();
           }).catch(function(){});
         } else {
           var g = guestIdentity();
-          if (g) setChip(g.name, g.avatarId);
+          if (g) setChip(g.name, g.avatarId, g.description);
         }
       });
     }
   } catch(e) { /* Firebase unavailable (offline / blocked): local counting only */ }
   if (!fbReady) {
     var g2 = guestIdentity();
-    if (g2) setChip(g2.name, g2.avatarId);
+    if (g2) setChip(g2.name, g2.avatarId, g2.description);
   }
 })();
 </script>

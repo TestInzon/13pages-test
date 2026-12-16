@@ -997,6 +997,32 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 }
 .save-indicator.show { opacity: 1; }
 
+/* ── WORDS SYNC INDICATOR (v2.8.9) ──
+   The words-revealed counter's OWN save state — deliberately separate
+   from .save-indicator above, which only ever meant "reading state
+   stored locally". This pill tells the truth about the Firebase
+   write: "Saving words…" while an increment is unacknowledged,
+   "✓ Words saved" only after it resolves, and a red retrying state
+   when a write has rejected. */
+.wr-sync-indicator {
+  position: fixed;
+  bottom: 52px;
+  right: 16px;
+  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.78rem;
+  color: var(--gold);
+  background: var(--panel-bg);
+  border: 1px solid var(--rule);
+  padding: 4px 12px;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 300;
+}
+.wr-sync-indicator.show { opacity: 1; }
+.wr-sync-indicator.error { color: #C0272D; border-color: #C0272D; }
+
 /* Word Count button label toggle */
 .wc-label-short { display: none; }
 
@@ -1020,6 +1046,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
   .verse { font-size: calc(1rem * var(--read-scale)); line-height: 1.9; }
   .section-heading { font-size: calc(1.05rem * var(--read-scale)); }
   .save-indicator { bottom: 60px; right: 72px; }
+  .wr-sync-indicator { bottom: 96px; right: 72px; }
   .zoom-desktop { display: none; }
   .float-zoom { display: flex; }
   /* Mobile keeps the bottom-right cluster: zoom anchored low and always
@@ -1399,6 +1426,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 </div>
 <div class="zoom-readout" id="zoomReadout">100%</div>
 <div class="save-indicator" id="saveIndicator">&#10003; Saved</div>
+<div class="wr-sync-indicator" id="wrSyncIndicator" role="status"></div>
 
 <script>
 // ── Data ──
@@ -3224,36 +3252,99 @@ init();
   var LS_TOTAL = "tpWordsRevealed";
   var LS_GUEST = "rrgGuestProfile"; /* written by the game hub on this origin */
 
-  /* ── Words-revealed counter ── */
+  /* ── Words-revealed counter ──
+     v2.8.9 reliability rework. Diagnosis (full version in CHANGELOG
+     [2.8.9]): the old flushWr() zeroed `pending` BEFORE the async
+     Firebase update resolved; stats and trackers were sent as two
+     unrelated writes; and the trackers write's rejection was
+     swallowed by an empty .catch(function(){}) — no retry, no
+     requeue — so a dropped session or a tab closed inside the 2.5s
+     debounce lost reveals silently. The page's "✓ Saved" pill could
+     still show throughout: it belongs to saveState() and only ever
+     meant the reading state reached localStorage.
+     Now: a per-target OUTBOX of unacknowledged increments (stats and
+     trackers tracked separately, so a failure on one can neither lose
+     nor double-send the other), persisted to localStorage
+     SYNCHRONOUSLY on every change. A target's count is decremented
+     only when its update RESOLVES; a rejection keeps the delta, shows
+     a real failure state on #wrSyncIndicator, and retries. */
+  var uid = null, statsRef = null, trackersRef = null;
+  /* __WR_COUNTER_BEGIN__ */
   var counted = new Set();
-  var total = 0, pending = 0, uid = null, statsRef = null, trackersRef = null, flushTimer = null;
+  var total = 0, flushTimer = null, retryTimer = null, wrFailed = false;
+  var LS_PENDING = "tpWordsPending";
+  var pending = { stats: 0, trackers: 0 };
+  var flying = { stats: false, trackers: false };
   try { total = parseInt(localStorage.getItem(LS_TOTAL) || "0", 10) || 0; } catch(e){}
+  try {
+    var savedOutbox = JSON.parse(localStorage.getItem(LS_PENDING) || "null");
+    if (savedOutbox) {
+      if (typeof savedOutbox.stats === "number" && savedOutbox.stats > 0) pending.stats = Math.floor(savedOutbox.stats);
+      if (typeof savedOutbox.trackers === "number" && savedOutbox.trackers > 0) pending.trackers = Math.floor(savedOutbox.trackers);
+    }
+  } catch(e){}
   var countEl = document.getElementById("wrCount");
+  var syncEl = document.getElementById("wrSyncIndicator");
+  var syncHideTimer = null;
   function renderCount(){ if (countEl) countEl.textContent = total; }
   function persistLocal(){ try { localStorage.setItem(LS_TOTAL, String(total)); } catch(e){} }
-  function scheduleFlush(){
+  function persistPending(){ try { localStorage.setItem(LS_PENDING, JSON.stringify(pending)); } catch(e){} }
+  function renderSync(){
+    if (!syncEl) return;
+    if (!uid) { syncEl.classList.remove("show"); return; }
+    if (syncHideTimer) { clearTimeout(syncHideTimer); syncHideTimer = null; }
+    if (wrFailed) {
+      syncEl.textContent = "⚠ Words not saved yet — retrying…";
+      syncEl.classList.add("error"); syncEl.classList.add("show");
+    } else if (flying.stats || flying.trackers || pending.stats || pending.trackers) {
+      syncEl.textContent = "Saving words…";
+      syncEl.classList.remove("error"); syncEl.classList.add("show");
+    } else {
+      syncEl.textContent = "✓ Words saved";
+      syncEl.classList.remove("error"); syncEl.classList.add("show");
+      syncHideTimer = setTimeout(function(){ syncEl.classList.remove("show"); }, 1500);
+    }
+  }
+  function scheduleFlush(ms){
     if (!uid) return;
     if (flushTimer) clearTimeout(flushTimer);
-    flushTimer = setTimeout(flushWr, 2500);
+    flushTimer = setTimeout(flushWr, typeof ms === "number" ? ms : 1000);
+  }
+  function flushTarget(kind){
+    var ref = kind === "stats" ? statsRef : trackersRef;
+    if (!uid || !ref || flying[kind] || !pending[kind]) return;
+    var n = pending[kind];
+    flying[kind] = true; renderSync();
+    var upd = {}; upd[kind === "stats" ? "wordsRevealed" : "words"] = firebase.database.ServerValue.increment(n);
+    function ok(){
+      flying[kind] = false;
+      pending[kind] -= n; if (pending[kind] < 0) pending[kind] = 0;
+      persistPending();
+      if (!pending.stats && !pending.trackers && !flying.stats && !flying.trackers) wrFailed = false;
+      renderSync();
+      if (pending[kind]) scheduleFlush(0);
+    }
+    function fail(){
+      flying[kind] = false;
+      /* The delta is NOT decremented: it stays in the outbox, is
+         retried below, and survives a tab close via persistPending —
+         never lost, never sent twice. */
+      wrFailed = true; persistPending(); renderSync();
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = setTimeout(flushWr, 4000);
+    }
+    try {
+      var p = ref.update(upd);
+      if (p && typeof p.then === "function") p.then(ok, fail); else ok();
+    } catch(e){ fail(); }
   }
   function flushWr(){
-    if (!uid || !statsRef || !pending) return;
-    var n = pending; pending = 0;
-    try {
-      var upd = {}; upd["wordsRevealed"] = firebase.database.ServerValue.increment(n);
-      statsRef.update(upd).catch(function(){ pending += n; scheduleFlush(); });
-      /* v2.8.0: the same increment lands on the small public trackers
-         node (users/<uid>/trackers), the only numbers friends may
-         see — each shown only if its owner allows it. */
-      if (trackersRef) {
-        var tUpd = {}; tUpd["words"] = firebase.database.ServerValue.increment(n);
-        trackersRef.update(tUpd).catch(function(){});
-      }
-    } catch(e){ pending += n; }
+    flushTarget("stats");
+    flushTarget("trackers");
   }
   function addReveals(n){
-    total += n; pending += n;
-    renderCount(); persistLocal(); scheduleFlush();
+    total += n; pending.stats += n; pending.trackers += n;
+    renderCount(); persistLocal(); persistPending(); renderSync(); scheduleFlush();
   }
   var track = document.getElementById("swipeTrack");
   if (track && window.MutationObserver) {
@@ -3277,9 +3368,19 @@ init();
       if (fresh) addReveals(fresh);
     }, false);
   }
-  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") flushWr(); });
-  window.addEventListener("beforeunload", flushWr);
+  function flushOnHide(){
+    /* Synchronous first: persistPending has already put the outbox in
+       localStorage, so even if the browser kills this tab before the
+       async update lands, the reveals are re-flushed on the next
+       load / sign-in. Then a best-effort immediate send. */
+    persistPending();
+    flushWr();
+  }
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") flushOnHide(); });
+  window.addEventListener("pagehide", flushOnHide);
+  window.addEventListener("beforeunload", flushOnHide);
   renderCount();
+  /* __WR_COUNTER_END__ */
 
   /* ── Return to Session pill (v2.8.0, item 4) ──
      Same origin as the hub, so the hub's session flag in localStorage
@@ -3559,6 +3660,9 @@ init();
           var db = firebase.database();
           statsRef = db.ref("users/" + uid + "/stats");
           trackersRef = db.ref("users/" + uid + "/trackers");
+          /* v2.8.9: re-flush any outbox a previous dropped session
+             left in localStorage — those reveals were never acked. */
+          if (pending.stats || pending.trackers) scheduleFlush(0);
           db.ref("users/" + uid + "/profile").once("value").then(function(snap){
             var p = snap.val() || {};
             var name = p.username || p.displayName || "";
@@ -3569,7 +3673,7 @@ init();
           statsRef.child("wordsRevealed").once("value").then(function(snap){
             var v = snap.val();
             if (typeof v === "number" && v > total) { total = v; renderCount(); persistLocal(); }
-            if (pending) scheduleFlush();
+            if (pending.stats || pending.trackers) scheduleFlush(0);
           }).catch(function(){});
         } else {
           var g = guestIdentity();

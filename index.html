@@ -3795,7 +3795,19 @@ init();
      the close goes through setDrawer, it records "hidden" in
      the shared key, so the drawer stays closed on the next
      load. He asked for the same behaviour on the hub pages;
-     that side is the hub's own build. */
+     that side is the hub's own build.
+     v2.8.21 (Paul, 17 Dec 2026, 2:25 PM AEDT): choosing a link
+     no longer closes the drawer — "make it so that when I do
+     click on a menu option in the origin card it doesn't close
+     the card automatically. same way the cards work in the
+     other pages". On the hub, menu-item clicks just navigate
+     and the card's open state carries across pages; Origin now
+     matches: the .sb-item click-to-close loop further down is
+     deleted, so a tap navigates and writes nothing — the
+     persisted state (and the drawer on the page he lands on,
+     or on this page itself for the Origin self-link) is
+     whatever it was. The hamburger, Esc and the outside click
+     are the only ways this drawer closes. */
   var sbToggle = document.getElementById("sbToggleBtn");
   /* v2.8.15 (audit D7): the drawer's shown/hidden state is now
      remembered in the Project's shared sidebar key — localStorage
@@ -3840,9 +3852,10 @@ init();
      state the drawer was opened) — an outside click closes a
      persisted drawer too, and because the close goes through
      setDrawer it writes "hidden" to the shared key, so the
-     drawer does not reopen on the next page load. Esc and link
-     clicks close in both states as well, exactly as they did
-     with the backdrop. */
+     drawer does not reopen on the next page load. Esc closes
+     in both states as well, exactly as it did with the
+     backdrop. (Link clicks closed in both states too, until
+     v2.8.21 — see the note where that loop used to be.) */
   var sbEl = document.getElementById("projSidebar");
   document.addEventListener("click", function(ev){
     if (!document.body.classList.contains("sb-drawer-open")) return;
@@ -3855,10 +3868,25 @@ init();
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape") setDrawer(false);
   });
-  var sbLinks = document.querySelectorAll(".sb-item");
-  for (var si = 0; si < sbLinks.length; si++) {
-    sbLinks[si].addEventListener("click", function(){ setDrawer(false); });
-  }
+  /* v2.8.21: there is deliberately NO click handler on the
+     .sb-item links any more. Until this build each one called
+     setDrawer(false), so choosing a menu option shut the
+     drawer and wrote "hidden" to the shared key — Paul
+     (17 Dec 2026, 2:25 PM AEDT) asked for the hub's behaviour
+     instead: the click just navigates, the drawer state and
+     the persisted key are untouched, and the card he returns
+     to (here, or on the hub page he lands on) is in the state
+     he left it. The Origin self-link is the visible case:
+     tapping it reloads this page with the state still
+     "expanded", so the drawer is open on arrival — the
+     hub-consistent outcome he asked for. Clicks on the items
+     were never caught by the outside-click listener above in
+     any case (they land inside #projSidebar), so removing
+     the loop changes nothing else: the hamburger, Esc and an
+     outside click are the only close paths left. The deleted
+     handler did nothing besides the close — no badge or
+     focus work lived in it — so nothing else needed
+     preserving. */
 
   /* ── Hub page preloading (v2.8.12; prerender since v2.8.16) ──
      Paul (16 Dec 2026, ~9:29 PM AEDT): moving between page files

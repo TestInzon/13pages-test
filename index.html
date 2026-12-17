@@ -1317,8 +1317,11 @@ sup.vnum:empty { display: none; }
    shell inherits 1.55 from its body; here the shell roots carry
    the value themselves, scoped to the shell only — the reading
    content keeps its 1.0. Elements with their own declared
-   line-height (the badge's 1) keep it, exactly as on the hub. */
-.sidebar, .pp-panel, .sb-backdrop { line-height: 1.55; }
+   line-height (the badge's 1) keep it, exactly as on the hub.
+   v2.8.20: the backdrop named in this rule's first form is
+   deleted (Paul: opening the drawer must not darken the screen),
+   so the rule now scopes to the two shell roots that remain. */
+.sidebar, .pp-panel { line-height: 1.55; }
 /* ── Project nav drawer (v2.8.5 — Paul, 16 Dec 2026: "Hamburger menu
    seems to be absent in the 13 pages origin page") ──
    The hub's sidebar, ported as an OVERLAY drawer: this is a reading
@@ -1387,7 +1390,24 @@ sup.vnum:empty { display: none; }
    new value: base width: 280px, with the ≤899px cap
    min(280px, calc(100vw - 24px)) in the media block below.
    Every other v2.8.18 fix stands (the line-height shell rule
-   above, the panel mirror, the mark containment). */
+   above, the panel mirror, the mark containment).
+   v2.8.20 addendum (Paul, 17 Dec 2026, ~1:30 PM AEDT: "let's
+   make it so that when the origin card is opened up it doesn't
+   darken the rest of the screen"): the BACKDROP IS DELETED.
+   The full-screen rgba(16,24,32,.42) overlay that dimmed the
+   page whenever this drawer was open — at every width, the
+   persisted-open state included — is gone entirely: no element,
+   no rules, no dim at any width. (The hub only ever showed its
+   equivalent inside its ≤899px mobile media query; on desktop
+   its sidebar floats over an undimmed page. Here the darkening
+   now goes at EVERY width — a deliberate difference from the
+   hub's ≤899px behaviour, recorded in the CHANGELOG for the
+   parent to note in SHELL-SPEC.) Outside-click closing, which
+   the backdrop's own click handler used to provide, is
+   re-implemented in the shell script as an observing document
+   click listener — see the v2.8.20 note down there. The
+   drawer's own entrance (opacity + rise/settle, .22s) is
+   untouched; only the backdrop's .3s fade is gone with it. */
 .sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: 280px; z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
@@ -1426,11 +1446,12 @@ body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transf
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 [data-theme="dark"] .sb-badge { background: #F97066; }
 .sb-badge[hidden] { display: none; }
-.sb-backdrop { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(16,24,32,.42);
-  opacity: 0; pointer-events: none; transition: opacity .3s ease; }
-body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1; pointer-events: auto; }
+/* v2.8.20: the .sb-backdrop rules that stood here are DELETED
+   with the element itself — opening the drawer no longer
+   darkens the screen at any width (Paul, 17 Dec 2026). The
+   reduced-motion rule below keeps covering the drawer alone. */
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .sb-backdrop { transition: none; }
+  .sidebar { transition: none; }
 }
 /* v2.8.18: the hub's small-screen cap in the hub's own form and
    breakpoint — at ≤899px the card plus its 12px insets always
@@ -1626,7 +1647,6 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
   <a class="tb-signin" href="https://testinzon.github.io/revelation-reciting-game/">Sign in</a>
 </header>
 
-<div class="sb-backdrop" id="sbBackdrop"></div>
 <aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">
   <nav class="sb-nav">
     <a class="sb-item" href="https://testinzon.github.io/revelation-reciting-game/home.html"><span class="sb-icon">🏠</span><span class="sb-label">Home</span></a>
@@ -3761,7 +3781,21 @@ init();
      The hamburger in the top bar opens the Project nav drawer — the
      hub's sidebar as an overlay (see the CSS note up top). Backdrop
      click, Esc and choosing a link all close it, exactly as on the
-     hub; the reading page underneath never moves. */
+     hub; the reading page underneath never moves.
+     v2.8.20: there is no backdrop any more (Paul, 17 Dec 2026,
+     ~1:30 PM AEDT: opening the drawer must not darken the rest of
+     the screen). Esc and choosing a link close it as before; the
+     backdrop click is replaced by the observing document click
+     listener below, which closes the drawer on an outside click
+     without ever swallowing the click. Paul confirmed minutes
+     later (~1:32 PM) that click-away closing applies in the
+     persisted-open state too — it is the behaviour he praised
+     ("when I click away from the card on the 13 Pages Origin,
+     that card actually disappears automatically") — and because
+     the close goes through setDrawer, it records "hidden" in
+     the shared key, so the drawer stays closed on the next
+     load. He asked for the same behaviour on the hub pages;
+     that side is the hub's own build. */
   var sbToggle = document.getElementById("sbToggleBtn");
   /* v2.8.15 (audit D7): the drawer's shown/hidden state is now
      remembered in the Project's shared sidebar key — localStorage
@@ -3789,8 +3823,35 @@ init();
   if (sbToggle) sbToggle.addEventListener("click", function(){
     setDrawer(!document.body.classList.contains("sb-drawer-open"));
   });
-  var sbBackdrop = document.getElementById("sbBackdrop");
-  if (sbBackdrop) sbBackdrop.addEventListener("click", function(){ setDrawer(false); });
+  /* v2.8.20: outside-click close, re-implemented at document level
+     now the backdrop element is deleted. This listener only
+     OBSERVES: it never calls preventDefault or stopPropagation,
+     so the click still reaches the page exactly as it would have
+     done — the drawer simply closes alongside it. (In the
+     backdrop era the overlay swallowed that click; Paul's
+     no-darkening decision retires the overlay, and the click with
+     it.) Clicks inside the drawer, on the top bar (the hamburger
+     included — its own handler above has already run by the time
+     this bubbles to document), or inside the profile panel do not
+     close it — the same hit-testing the z-order used to give
+     (bar 70 and panel 80 sat above the backdrop's 55). There is
+     NO persisted-open exemption (Paul, ~1:32 PM: the click-away
+     close is the behaviour he praised on this page, in whichever
+     state the drawer was opened) — an outside click closes a
+     persisted drawer too, and because the close goes through
+     setDrawer it writes "hidden" to the shared key, so the
+     drawer does not reopen on the next page load. Esc and link
+     clicks close in both states as well, exactly as they did
+     with the backdrop. */
+  var sbEl = document.getElementById("projSidebar");
+  document.addEventListener("click", function(ev){
+    if (!document.body.classList.contains("sb-drawer-open")) return;
+    var t = ev.target;
+    if (!t) return;
+    if (sbEl && sbEl.contains(t)) return;
+    if (t.closest && (t.closest(".topbar") || t.closest(".pp-panel"))) return;
+    setDrawer(false);
+  });
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape") setDrawer(false);
   });

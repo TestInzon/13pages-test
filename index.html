@@ -173,6 +173,21 @@ body {
   overflow-x: hidden;
 }
 
+/* v2.8.23 (the rendered-geometry gate's first catch — Paul,
+   17 Dec 2026: "is the top right pill the same dimensions in
+   Origin and Showdown?"): the hub's global `button` rule
+   (app.css) carries `letter-spacing:.01em`, and the hub's chip
+   is a <button>, so its name is tracked out by ~0.15px/char.
+   This page had NO global button rule, so Origin's chip (also a
+   <button>) rendered its name untracked — the gate measured the
+   chip 1.64px narrower than the hub's (147.7 vs 149.34 wide,
+   same height, y and font; padding, border, gap and avatar all
+   identical). ONLY the letter-spacing declaration is mirrored
+   here — none of the hub rule's other styling comes with it;
+   this page's buttons keep their own rules (its .tb-menu and
+   .theme-seg-btn already carried the value locally). */
+button { letter-spacing: .01em; }
+
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--parchment); }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
@@ -1530,9 +1545,21 @@ html.sb-resyncing .sidebar { transition: none !important; }
    the section title's 8px, so title→action and action→action gaps
    are a uniform 8px) and padding 9px 12px → 8px 12px — hub
    v2.5.9's landed values. */
+/* v2.8.23 (gate catch 2): line-height 1.25, added — the panel's
+   first .pp-action (Edit profile) is an <a> here (it links to
+   home.html#edit, by design) but a <button> on the hub. The <a>
+   inherited the panel's 1.55 line-height → a 41.56px row; the
+   hub's button sits on the UA `normal` line-height → 37px, and
+   the gate measured Origin's panel 4.56px taller for exactly
+   that row. The explicit value pins the class on BOTH sides
+   (hub v2.5.19 sets the same): .95rem = 15.2px of font, so 1.25
+   gives a 19px line box, and 19 + 8+8 padding + 2px of border =
+   the hub's 37px row. Every .pp-action row now renders at 37px
+   whatever element carries the class. */
 .pp-action { display: block; width: 100%; text-align: left; margin-top: 8px;
   background: #EFF5FB; border: 1px solid var(--rule); border-radius: 12px;
   padding: 8px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
+  line-height: 1.25;
   text-decoration: none; cursor: pointer; font-family: inherit; box-sizing: border-box; }
 .pp-action:hover { border-color: var(--gold); background: var(--parchment-dark); color: var(--ink); }
 [data-theme="dark"] .pp-action { background: var(--parchment-dark); }

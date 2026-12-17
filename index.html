@@ -1418,6 +1418,12 @@ sup.vnum:empty { display: none; }
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
 body.sb-drawer-open .sidebar, html.sb-persist-open .sidebar { opacity: 1; transform: none; pointer-events: auto; visibility: visible;
   transition: opacity .22s ease, transform .22s ease, visibility 0s; }
+/* v2.8.22: a pageshow re-sync (see the shell script) puts this
+   class on <html> only while it reconciles the drawer's class
+   with the persisted state, so that correction lands instantly —
+   no replayed fade/rise when a prerendered or back/forward-cached
+   copy of this page activates with a stale baked-in state. */
+html.sb-resyncing .sidebar { transition: none !important; }
 .sb-nav { display: flex; flex-direction: column; gap: 4px; }
 /* v2.8.17 (even spacing): padding 9px 10px → 8px 12px and icon gap
    11px → 12px — hub v2.5.9's landed values. With the panel's 16px
@@ -3835,6 +3841,49 @@ init();
   if (sbToggle) sbToggle.addEventListener("click", function(){
     setDrawer(!document.body.classList.contains("sb-drawer-open"));
   });
+  /* v2.8.22: re-sync the drawer from the shared key on pageshow.
+     A normal load boots by reading the key live (above), but a
+     PRERENDERED copy of this page — or one restored from the
+     back/forward cache — can be activated with the state that was
+     baked in when the copy was made, the same failure the hub's
+     v2.5.15 re-sync closes on its side (live checks, 17 Dec 2026:
+     hub pages kept arriving closed after leaving Origin with the
+     drawer open; the probe read the key itself flipping to
+     "hidden" in the copy, so each page must reconcile against the
+     LIVE key at show time). pageshow fires on first show, on
+     prerender activation and on a cache restore, so this listener
+     re-reads the key through sbPersistedOpen and reconciles the
+     open class with it. It deliberately does NOT go through the
+     toggle path: that path writes the key, and a re-sync must
+     never persist the stale copy's state over the live one. The
+     correction is also quiet — html.sb-resyncing kills the
+     drawer's transition (see the CSS note) and a forced reflow
+     commits the corrected state before the class comes off, so
+     there is no replayed fade/rise and no visible snap of the
+     kind Paul's no-snapping rule forbids: the drawer is simply
+     in the right state when the page is seen. When the class
+     already matches the key, nothing happens at all. The
+     registration is once-guarded so a re-run of this script can
+     never stack a second listener. */
+  var sbDrawerPageShowArmed = false;
+  function sbResyncDrawerOnPageShow(){
+    var wantOpen = sbPersistedOpen();
+    var isOpen = document.body.classList.contains("sb-drawer-open");
+    if (wantOpen === isOpen) return;
+    var rootEl = document.documentElement;
+    rootEl.classList.add("sb-resyncing");
+    document.body.classList.toggle("sb-drawer-open", wantOpen);
+    rootEl.classList.remove("sb-persist-open");
+    if (sbToggle) sbToggle.setAttribute("aria-expanded", wantOpen ? "true" : "false");
+    void document.body.offsetWidth;
+    rootEl.classList.remove("sb-resyncing");
+  }
+  function sbArmDrawerPageShowResync(){
+    if (sbDrawerPageShowArmed) return;
+    sbDrawerPageShowArmed = true;
+    window.addEventListener("pageshow", sbResyncDrawerOnPageShow);
+  }
+  sbArmDrawerPageShowResync();
   /* v2.8.20: outside-click close, re-implemented at document level
      now the backdrop element is deleted. This listener only
      OBSERVES: it never calls preventDefault or stopPropagation,

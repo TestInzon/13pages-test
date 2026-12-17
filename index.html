@@ -1377,8 +1377,18 @@ sup.vnum:empty { display: none; }
    longer stands: the width is now the hub's own 236px, with the
    hub's ≤899px cap in the media block below — the same form,
    not an equivalent. (The spec's item 1 is reconciled in the
-   hub repo; this build notes it here and in the CHANGELOG.) */
-.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: 236px; z-index: 60;
+   hub repo; this build notes it here and in the CHANGELOG.)
+   v2.8.19 addendum (Paul, 17 Dec 2026, 11:14 AM AEDT, his tap
+   on the options widget: "Widen both popups so no label
+   truncates"): the convergence direction is reversed by his
+   decision — instead of Origin narrowing to the hub's 236px,
+   BOTH popups widen to 280px so "13 Pages Showdown" never
+   truncates. The width is again the hub's shared form, at the
+   new value: base width: 280px, with the ≤899px cap
+   min(280px, calc(100vw - 24px)) in the media block below.
+   Every other v2.8.18 fix stands (the line-height shell rule
+   above, the panel mirror, the mark containment). */
+.sidebar { position: fixed; left: 12px; top: 62px; bottom: 12px; width: 280px; z-index: 60;
   background: var(--pill-bg); border: 1px solid var(--rule); border-radius: 20px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--pill-shadow);
   display: flex; flex-direction: column;
@@ -1425,9 +1435,11 @@ body.sb-drawer-open .sb-backdrop, html.sb-persist-open .sb-backdrop { opacity: 1
 /* v2.8.18: the hub's small-screen cap in the hub's own form and
    breakpoint — at ≤899px the card plus its 12px insets always
    fit the screen. This replaces the retired 84vw cap that was
-   part of the old 280px width. */
+   part of the old 280px width.
+   v2.8.19: the cap takes the new shared width — min(280px,
+   calc(100vw - 24px)) — the hub's form at Paul's widened value. */
 @media (max-width: 899px) {
-  .sidebar { width: min(236px, calc(100vw - 24px)); }
+  .sidebar { width: min(280px, calc(100vw - 24px)); }
 }
 @media (max-width: 560px) {
   /* v2.8.16: font-size 16px mirrors the hub's ≤560px body font-size
